@@ -1,6 +1,6 @@
 // Package Portal offline cache. The version changes whenever any file changes.
-const CACHE = 'package-portal-6d3a4d4280';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/outfit.woff2', 'fonts/cinzel.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'package-portal-1e10681fc9';
+const FILES = ['./', 'index.html', 'supabase.js', 'manifest.webmanifest', 'fonts/outfit.woff2', 'fonts/cinzel.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
