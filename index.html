@@ -929,8 +929,38 @@ html{scroll-snap-type:none}
 }
 @media (max-width:520px){
   #nav button{padding-left:8px !important;padding-right:8px !important;font-size:13px !important}
-  #nav .nav-cog{padding:9px 7px !important;margin-left:0}
+  #nav .nav-set{padding:9px 7px !important;margin-left:0}
 }
+
+/* sign-in screen and account controls */
+#gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:var(--dark);color:var(--on-dark);overflow:auto}
+#gate[hidden]{display:none}
+#gate .gbg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28;pointer-events:none}
+#gate .gglow{position:fixed;inset:-20%;background:radial-gradient(40% 40% at 30% 30%,rgba(217,185,155,.28),transparent 70%),radial-gradient(35% 35% at 75% 75%,rgba(122,78,45,.35),transparent 70%);pointer-events:none}
+.gcard{position:relative;width:min(440px,100%);background:rgba(43,39,35,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(217,185,155,.35);border-radius:32px;padding:40px 34px 30px;display:grid;gap:18px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8)}
+.gmark{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 24%,#FFF6E2 0%,#E3BE86 45%,#A8763A 100%);color:#3A2814;box-shadow:0 0 0 1.5px rgba(255,240,214,.9),0 0 0 7px rgba(217,185,155,.18),0 0 30px rgba(217,185,155,.45)}
+.gcard h1{font-family:"Cinzel",serif;font-weight:600;font-size:28px;letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.gcard .gsub{text-align:center;color:var(--dark-muted);font-weight:300;font-size:16px;margin-top:-8px}
+.gseg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.07);border-radius:999px;padding:4px}
+.gseg button{border:0;background:none;color:var(--dark-muted);border-radius:999px;min-height:44px;font-size:14px}
+.gseg button[aria-pressed="true"]{background:var(--on-dark);color:var(--dark);font-weight:500}
+.gcard form{display:grid;gap:12px}
+.gcard label{display:grid;gap:6px;font-size:13px;color:var(--dark-muted)}
+.gcard input{border:1px solid var(--dark-line);background:rgba(255,255,255,.06);color:var(--on-dark);border-radius:16px;padding:13px 16px;font-size:16px;width:100%}
+.gcard input:focus{border-color:var(--accent-2);outline:none;box-shadow:0 0 0 3px rgba(217,185,155,.25)}
+.gcard .btn{width:100%;margin-top:6px;background:linear-gradient(135deg,#E3BE86,#A8763A);color:#2B1A0C;font-weight:600;letter-spacing:.04em}
+.gcard .btn[disabled]{opacity:.6;cursor:wait}
+.gcard [hidden]{display:none!important}
+.gmsg{min-height:20px;font-size:14px;text-align:center;color:var(--accent-2)}
+.gmsg.err{color:#F2A58C}
+.glink{background:none;border:0;color:var(--dark-muted);font-size:13px;text-decoration:underline;justify-self:center;min-height:32px}
+.gnote{font-size:12px;color:var(--dark-muted);text-align:center;opacity:.8}
+#nav .nav-set{display:flex;align-items:center;gap:8px;margin-left:6px;border-left:1px solid var(--dark-line);border-radius:0 999px 999px 0;color:var(--accent-2)}
+#nav .nav-set:hover{color:var(--dark)}
+#nav .nav-out{color:var(--dark-muted);font-size:13px}
+.acct{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.acct p{font-size:14px}
+@media (max-width:700px){#nav .nav-set span{display:none}}
 </style>
 </head>
 <body>
@@ -939,12 +969,30 @@ html{scroll-snap-type:none}
   <nav id="nav" aria-label="Sections"></nav>
 </div></header>
 <main id="app"></main>
+<section id="gate" hidden aria-labelledby="g-t">
+  <img class="gbg" id="gbg" alt=""><span class="gglow"></span>
+  <div class="gcard">
+    <span class="gmark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16M15 4l-3 16"/></svg></span>
+    <h1 id="g-t">Package Portal</h1>
+    <p class="gsub" id="g-sub">Sign in to your business portal</p>
+    <div class="gseg" role="group" aria-label="Account"><button type="button" data-gmode="in" aria-pressed="true">Sign in</button><button type="button" data-gmode="up" aria-pressed="false">Create account</button></div>
+    <form id="g-form" novalidate>
+      <label for="g-biz" id="g-bizl" hidden>Business name<input id="g-biz" autocomplete="organization" placeholder="e.g. Luna Day Spa"></label>
+      <label for="g-email">Email<input id="g-email" type="email" autocomplete="username" inputmode="email" required></label>
+      <label for="g-pass">Password<input id="g-pass" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="btn" id="g-go" type="submit">Sign in</button>
+    </form>
+    <p class="gmsg" id="g-msg" aria-live="polite"></p>
+    <button type="button" class="glink" id="g-forgot">Forgot password?</button>
+    <p class="gnote" id="g-note"></p>
+  </div>
+</section>
 
 <dialog id="ed" aria-labelledby="ed-t"><div class="in">
-  <div class="ed-h"><h2 id="ed-t">Customize</h2><button class="btn btn-ink btn-sm" data-act="close-ed">Done</button></div>
+  <div class="ed-h"><h2 id="ed-t">Portal settings</h2><button class="btn btn-ink btn-sm" data-act="close-ed">Done</button></div>
   <div class="tabs" id="tabs"></div>
-  <div class="ed-b" id="edb"></div>
-  <div class="ed-f" id="edf"></div>
+  <div class="ed-b" id="ed-body"></div>
+  <div class="ed-f" id="ed-foot"></div>
 </div></dialog>
 <canvas id="confetti" hidden></canvas>
 
@@ -1062,6 +1110,7 @@ function load() {
 }
 function save() {
   hasSaved = true;
+  if (Auth.user) { Auth.queueSave(); return; }
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); saveOK = true; }
   catch (e) { saveOK = false; }
   showSaveState();
@@ -1169,7 +1218,7 @@ function renderPage() {
   const b = $("#banner");
   const isSample = !hasSaved;
   b.hidden = !isSample;
-  b.innerHTML = isSample ? '<div class="wrap"><span>Sample content. Add your own packages, treatments and prices.</span><button data-act="edit">Customize</button></div>' : "";
+  b.innerHTML = isSample ? '<div class="wrap"><span>These are sample packages and prices. Open Portal settings to add your own.</span><button data-act="edit">Portal settings</button></div>' : "";
 
   const dv = cfg.device || {};
   const has = { device: dv.show !== false && !!dv.name, treatments: arr("treatments").length, packages: arr("packages").length, products: arr("products").length, terms: arr("terms").length };
@@ -1177,7 +1226,7 @@ function renderPage() {
   const nav = [["packages", "Packages", has.packages], ["device", "Device", has.device], ["treatments", "Treatments", has.treatments], ["products", "Products", has.products], ["offer", "Local offer", has.local]];
   if (st.view === "offer" && !has.local) st.view = "home";
   $("#nav").innerHTML = nav.filter(n => n[2]).map(n => n[0] === "offer" ? `<button class="nav-offer" data-act="offer" aria-pressed="${st.view === "offer"}">${n[1]}</button>` : `<button data-go="${n[0]}" data-sec="${n[0]}" aria-pressed="false">${n[1]}</button>`).join("") +
-    '<button class="nav-cog" data-act="edit" aria-label="Customize this portal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h8m6 0h2M4 12h2m6 0h8M4 17h10"></path><circle cx="15" cy="7" r="2.4"></circle><circle cx="9" cy="12" r="2.4"></circle><circle cx="17" cy="17" r="2.4"></circle></svg></button>';
+    '<button class="nav-set" data-act="edit" aria-label="Portal settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>Portal settings</span></button><button class="nav-out" data-act="signout">Sign out</button>';
   const ph = cfg.showPhotos !== false;
   document.body.style.setProperty("--pbg", ph ? `url(${MOOD[3][0]})` : "none");
   let h = "";
@@ -1465,7 +1514,7 @@ function setView(v) {
 }
 
 /* ---------- editor ---------- */
-const TABS = ["Business", "Packages", "Device", "Treatments", "Products", "Local offer", "Backup"];
+const TABS = ["Business", "Packages", "Treatments", "Device", "Products", "Local offer", "Account"];
 const LISTS = {
   treatments: { label: "treatment", blank: { name: "New treatment", price: 0, category: "", desc: "" }, fields: [["name", "Name"], ["price", "Price", "number"], ["category", "Category (e.g. Face, Body)"], ["desc", "Description", "area"]] },
   packages: { label: "package", blank: { name: "New package", category: "", hint: "", price: 0, desc: "", features: [] }, fields: [["name", "Name"], ["category", "Category"], ["hint", "Short line under the name"], ["price", "Total price", "number"], ["features", "What's included, one per line. Start a line with - to show it as not included.", "lines"]] },
@@ -1496,7 +1545,7 @@ function listEd(key) {
 function renderEditor() {
   $("#tabs").innerHTML = TABS.map((t, i) => `<button data-act="tab" data-i="${i}" aria-pressed="${i === st.tab}">${t}</button>`).join("");
   const t = TABS[st.tab]; let h = "";
-  if (t === "Business") h = fld("Business name (shown in the browser tab and the footer)", "name", "", cfg.name) + `<div class="row2">${fld("Currency symbol", "currency", "", cfg.currency)}<label class="fld" for="e-palette">Color theme<select id="e-palette" data-path="palette">${[["champagne", "Stone and bronze"], ["sage", "Sage"], ["slate", "Slate blue"], ["rose", "Rose"]].map(p => `<option value="${p[0]}" ${cfg.palette === p[0] ? "selected" : ""}>${p[1]}</option>`).join("")}</select></label></div>` + fld("Show the spa photos", "showPhotos", "bool", cfg.showPhotos !== false);
+  if (t === "Business") h = fld("Business name (shown in the browser tab and on the sign-in screen)", "name", "", cfg.name) + `<div class="row2">${fld("Currency symbol", "currency", "", cfg.currency)}<label class="fld" for="e-palette">Color theme<select id="e-palette" data-path="palette">${[["champagne", "Stone and bronze"], ["sage", "Sage"], ["slate", "Slate blue"], ["rose", "Rose"]].map(p => `<option value="${p[0]}" ${cfg.palette === p[0] ? "selected" : ""}>${p[1]}</option>`).join("")}</select></label></div>` + fld("Show the spa photos", "showPhotos", "bool", cfg.showPhotos !== false);
   if (t === "Treatments") h = listEd("treatments");
   if (t === "Packages") h = fld("Program lengths in months, comma separated", "durations", "nums", cfg.durations) + fld("Quick discount buttons in percent, comma separated (optional, e.g. 5, 10, 15)", "discountPresets", "nums", cfg.discountPresets) + fld("Line under the packages", "packagesNote", "", cfg.packagesNote) + `<p class="hint">Monthly price is the total divided by the program length. With three packages in a category, the middle one is shown larger in the center. Lines that are new compared with the package before get a plus sign.</p>` + listEd("packages");
   if (t === "Products") h = listEd("products");
@@ -1508,14 +1557,14 @@ function renderEditor() {
       `<h3 style="font-size:18px">Service</h3>` + fld("Service headline", "device.serviceTitle", "", d.serviceTitle) + listEd("devService") +
       `<h3 style="font-size:18px">Technology</h3><p class="hint">Four short points look best.</p>` + listEd("devTech"); }
   if (t === "Local offer") h = fld("Label", "localTitle", "", cfg.localTitle) + fld("Offers, one per line: percent then coupon code", "localOffers", "lines", cfg.localOffers) + fld("Accept any 5-digit ZIP code", "anyZip", "bool", cfg.anyZip) + fld("ZIP codes with an area name, one per line: ZIP then area name", "zips", "lines", cfg.zips) + `<p class="hint">With any ZIP accepted, the list is only used to show the area name. Set it to No to accept only the ZIP codes listed.</p>`;
-  if (t === "Backup") h = `<p class="small">Your settings are stored in this browser only. To move them to another device or keep a backup, copy the code below and load it there.</p>
+  if (t === "Account") h = `<div class="acct"><p>Signed in as <b>${esc(Auth.email || "")}</b></p><p class="small">${esc(Auth.where)}</p><div class="cta"><button class="btn btn-ink btn-sm" data-act="signout">Sign out</button></div></div><p class="small">Backup: copy the code below to keep a copy of your settings, or paste a code and load it.</p>
     <label class="fld" for="e-json">Settings code<textarea id="e-json" style="min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea></label>
     <div class="cta"><button class="btn btn-accent btn-sm" data-act="copy-json">Copy settings</button><button class="btn btn-line btn-sm" data-act="load-json">Load pasted settings</button><button class="btn btn-line btn-sm" data-act="reset">Reset to sample content</button></div><p class="small" id="jsonmsg" aria-live="polite"></p>`;
-  $("#edb").innerHTML = h;
-  if (t === "Backup") $("#e-json").value = JSON.stringify(cfg);
+  $("#ed-body").innerHTML = h;
+  if (t === "Account") $("#e-json").value = JSON.stringify(cfg);
   showSaveState();
 }
-function showSaveState() { const e = $("#edf"); if (e) e.textContent = saveOK ? "Changes save automatically in this browser." : "This browser is blocking storage, so changes will not be kept. Use Backup to copy your settings."; }
+function showSaveState() { const e = $("#ed-foot"); if (e) e.textContent = Auth.saving ? "Saving..." : Auth.saveErr ? "Could not save: " + Auth.saveErr + ". Your changes will be saved again on the next edit." : saveOK ? "Changes save automatically to your account." : "Storage is blocked, so changes will not be kept. Use Account to copy your settings."; }
 function setPath(path, v) { const k = path.split("."); let o = cfg; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
 
 /* ---------- events ---------- */
@@ -1542,6 +1591,7 @@ document.addEventListener("click", e => {
   else if (act === "apply") { st.disc = String(+v); setView("home"); go("packages"); }
   else if (act === "edit") { renderEditor(); $("#ed").showModal(); }
   else if (act === "close-ed") $("#ed").close();
+  else if (act === "signout") { const d = $("#ed"); if (d.open) d.close(); Auth.signOut(); }
   else if (act === "tab") { st.tab = i; st.resetArmed = false; renderEditor(); }
   else if (act === "add") { cfg[a.dataset.list] = arr(a.dataset.list); cfg[a.dataset.list].push(clone(LISTS[a.dataset.list].blank)); changed(true); }
   else if (act === "del") { cfg[a.dataset.list].splice(i, 1); changed(true); }
@@ -1615,7 +1665,176 @@ function fireworks() {
 }
 addEventListener("hashchange", () => { const v = location.hash === "#local-offer" ? "offer" : location.hash === "#home" ? "home" : ""; if (v && v !== st.view) { st.view = v; renderPage(); window.scrollTo(0, 0); } });
 try { if (location.hash === "#local-offer") st.view = "offer"; } catch (e) {}
-renderPage();
+
+/* ---------- accounts: each business signs in and keeps its own settings ---------- */
+// Cloud accounts: fill in the Supabase project URL and publishable key. Left empty, accounts live on this device only.
+const SUPABASE = { url: "https://buuxbgrvptrnrsqgneqs.supabase.co", key: "sb_publishable_hRDFYyDFhzaN5hNSflObVQ__N435-yG" };
+const SB_LIB = "supabase.js"; // @supabase/supabase-js 2.120.0, UMD build, kept beside the page so sign-in loads with the app
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+async function pwHash(pw, salt) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 150000, hash: "SHA-256" }, k, 256));
+}
+// one store per mode, same shape: session, signIn, signUp, signOut, load, save, reset
+const Cloud = {
+  sb: null,
+  async ready() {
+    if (this.sb) return;
+    if (!window.supabase) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = SB_LIB; s.onload = ok; s.onerror = () => no(new Error("Could not reach the sign-in service. Check the internet connection.")); document.head.appendChild(s); });
+    this.sb = window.supabase.createClient(SUPABASE.url, SUPABASE.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    this.sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") Gate.show("newpw"); });
+  },
+  async session() { const { data } = await this.sb.auth.getSession(); const u = data.session && data.session.user; return u ? { id: u.id, email: u.email } : null; },
+  async signIn(email, pw) {
+    const { data, error } = await this.sb.auth.signInWithPassword({ email, password: pw });
+    if (error) throw new Error(/invalid/i.test(error.message) ? "Wrong email or password." : /confirm/i.test(error.message) ? "Please confirm your email first. We sent you a link." : error.message);
+    return { id: data.user.id, email: data.user.email };
+  },
+  async signUp(email, pw, biz) {
+    const { data, error } = await this.sb.auth.signUp({ email, password: pw, options: { data: { business_name: biz }, emailRedirectTo: location.origin + location.pathname } });
+    if (error) throw new Error(error.message);
+    if (!data.session) return { confirm: true };
+    return { id: data.user.id, email: data.user.email };
+  },
+  async signOut() { await this.sb.auth.signOut(); },
+  async load(u) {
+    const { data, error } = await this.sb.from("portals").select("config").eq("user_id", u.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ? data.config : null;
+  },
+  async save(u, c) {
+    const { error } = await this.sb.from("portals").upsert({ user_id: u.id, config: c, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+  },
+  async reset(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw new Error(error.message); },
+  async newPassword(pw) { const { error } = await this.sb.auth.updateUser({ password: pw }); if (error) throw new Error(error.message); },
+  where: "Your settings are saved to your account and open on any device you sign in from."
+};
+const Local = {
+  async ready() { if (!crypto.subtle) throw new Error("This browser cannot keep passwords safely. Open the portal over https."); },
+  async session() { const e = LS.get("pp-session"); return e && (LS.get("pp-accounts") || {})[e] ? { id: e, email: e } : null; },
+  async signIn(email, pw) {
+    const a = (LS.get("pp-accounts") || {})[email];
+    if (!a || a.hash !== await pwHash(pw, a.salt)) throw new Error("Wrong email or password.");
+    LS.set("pp-session", email); return { id: email, email };
+  },
+  async signUp(email, pw) {
+    const all = LS.get("pp-accounts") || {};
+    if (all[email]) throw new Error("This email already has an account on this device. Sign in instead.");
+    const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+    all[email] = { salt, hash: await pwHash(pw, salt) };
+    if (!LS.set("pp-accounts", all)) throw new Error("This browser is blocking storage, so an account cannot be kept.");
+    LS.set("pp-session", email); return { id: email, email };
+  },
+  async signOut() { LS.del("pp-session"); },
+  async load(u) { return LS.get("pp-cfg:" + u.id); },
+  async save(u, c) { if (!LS.set("pp-cfg:" + u.id, c)) throw new Error("storage is full or blocked"); },
+  async reset() { throw new Error("Accounts on this device cannot be reset by email. Create a new account, or use Account > Backup to move your settings."); },
+  where: "Your settings are saved on this device. Sign in on this device to see them."
+};
+
+const Auth = {
+  store: SUPABASE.url && SUPABASE.key ? Cloud : Local,
+  user: null, email: "", where: "", saving: false, saveErr: "", busy: false, again: false, t: 0,
+  async start() {
+    Gate.init();
+    try {
+      await this.store.ready();
+      const u = await this.store.session();
+      if (u) await this.enter(u); else Gate.show("in");
+    } catch (e) { Gate.show("in"); Gate.msg(e.message, true); }
+  },
+  async enter(u, biz) {
+    let data = await this.store.load(u), fresh = false;
+    if (!data && !LS.get("pp-imported")) { const old = LS.get(KEY); if (old && typeof old === "object") { data = old; fresh = true; LS.set("pp-imported", 1); } }
+    if (biz) { data = Object.assign({}, data || {}, { name: biz }); fresh = true; }
+    this.user = u; this.email = u.email; this.where = this.store.where;
+    cfg = Object.assign(clone(DEFAULTS), data || {});
+    hasSaved = !!data && !(data.name && Object.keys(data).length === 1);
+    if (fresh) this.queueSave(0);
+    LS.set("pp-last", { name: cfg.name && cfg.name !== DEFAULTS.name ? cfg.name : "" });
+    Gate.hide(); st.view = location.hash === "#local-offer" ? "offer" : "home"; renderPage();
+  },
+  queueSave(ms = 700) {
+    if (!this.user) return;
+    this.saving = true; showSaveState();
+    clearTimeout(this.t); this.t = setTimeout(() => this.flush(), ms);
+  },
+  async flush() {
+    clearTimeout(this.t);
+    if (!this.user || !this.saving) return;
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; const u = this.user, snap = clone(cfg);
+    try { await this.store.save(u, snap); this.saveErr = ""; LS.set("pp-last", { name: snap.name !== DEFAULTS.name ? snap.name : "" }); }
+    catch (e) { this.saveErr = e.message || "connection problem"; }
+    this.busy = false;
+    if (this.again) { this.again = false; this.flush(); return; }
+    this.saving = false; showSaveState();
+  },
+  async signOut() {
+    await this.flush();
+    try { await this.store.signOut(); } catch (e) {}
+    this.user = null; this.email = ""; cfg = clone(DEFAULTS); hasSaved = false;
+    $("#app").innerHTML = ""; $("#nav").innerHTML = ""; $("#banner").hidden = true;
+    Gate.show("in");
+  }
+};
+addEventListener("pagehide", () => Auth.flush());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Auth.flush(); });
+
+const Gate = {
+  mode: "in",
+  init() {
+    const bg = $("#gbg"); if (bg && MOOD[0]) bg.src = MOOD[0][0];
+    $("#g-form").addEventListener("submit", e => { e.preventDefault(); this.submit(); });
+    document.querySelectorAll("[data-gmode]").forEach(b => b.addEventListener("click", () => this.show(b.dataset.gmode)));
+    $("#g-forgot").addEventListener("click", () => this.forgot());
+    $("#g-note").textContent = Auth.store === Local ? "Accounts on this version are kept on this device." : "";
+  },
+  show(mode) {
+    this.mode = mode; const g = $("#gate"), last = LS.get("pp-last");
+    g.hidden = false; document.body.style.overflow = "hidden";
+    document.querySelectorAll("[data-gmode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gmode === mode));
+    $(".gseg").hidden = mode === "newpw";
+    $("#g-bizl").hidden = mode !== "up";
+    $("#g-email").closest("label").hidden = mode === "newpw";
+    $("#g-pass").autocomplete = mode === "in" ? "current-password" : "new-password";
+    $("#g-pass").previousSibling.textContent = mode === "newpw" ? "New password" : "Password";
+    $("#g-go").textContent = mode === "up" ? "Create account" : mode === "newpw" ? "Save new password" : "Sign in";
+    $("#g-forgot").hidden = mode !== "in";
+    $("#g-sub").textContent = mode === "up" ? "Create a portal for your business" : mode === "newpw" ? "Choose a new password" : last && last.name ? "Welcome back, " + last.name : "Sign in to your business portal";
+    this.msg("");
+  },
+  hide() { $("#gate").hidden = true; document.body.style.overflow = ""; $("#g-pass").value = ""; },
+  msg(t, err) { const m = $("#g-msg"); m.textContent = t || ""; m.classList.toggle("err", !!err); },
+  async submit() {
+    const email = $("#g-email").value.trim().toLowerCase(), pw = $("#g-pass").value, biz = $("#g-biz").value.trim(), go = $("#g-go");
+    if (this.mode !== "newpw" && !/^\S+@\S+\.\S+$/.test(email)) return this.msg("Enter a valid email.", true);
+    if (pw.length < 6) return this.msg("The password needs at least 6 characters.", true);
+    if (this.mode === "up" && !biz) return this.msg("Enter your business name.", true);
+    go.disabled = true; this.msg(this.mode === "up" ? "Creating your portal..." : "Signing in...");
+    try {
+      await Auth.store.ready();
+      if (this.mode === "newpw") { await Auth.store.newPassword(pw); const u = await Auth.store.session(); if (u) await Auth.enter(u); }
+      else if (this.mode === "up") { const r = await Auth.store.signUp(email, pw, biz); if (r.confirm) { this.show("in"); $("#g-email").value = email; this.msg("Almost done. We sent a confirmation link to " + email + ". Open it, then sign in."); } else await Auth.enter(r, biz); }
+      else await Auth.enter(await Auth.store.signIn(email, pw));
+    } catch (e) { this.msg(e.message || "Something went wrong. Try again.", true); }
+    go.disabled = false;
+  },
+  async forgot() {
+    const email = $("#g-email").value.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return this.msg("Enter your email above, then tap Forgot password.", true);
+    try { await Auth.store.ready(); await Auth.store.reset(email); this.msg("We sent a reset link to " + email + "."); }
+    catch (e) { this.msg(e.message, true); }
+  }
+};
+Auth.start();
+
 </script>
 
 <style>

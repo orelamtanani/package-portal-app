@@ -15,8 +15,10 @@ This folder is the complete app. Keep all files together.
    After the first open, the app works with no internet.
 
 NOTES
-- Settings made in Customize are saved on each device separately.
-  Use Customize > Backup to copy them from one device to another.
+- Each business creates its own account (email and password) on the sign-in
+  screen. Its Portal settings (business name, packages, treatments, prices)
+  are saved to that account and open on any device it signs in from.
+- Accounts and settings are kept in the Supabase project "Package Portal".
 - To update the app, replace the files on the host. Devices pick up the
   new version the next time they open the app while online (shown from the
   open after that).
