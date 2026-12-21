@@ -980,6 +980,10 @@ html{scroll-snap-type:none}
 #ed .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
 #ed .sw[aria-checked="true"]{background:var(--good)}
 #ed .sw[aria-checked="true"]::after{transform:translateX(22px)}
+#ed .dur3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#ed .dur3 label{display:grid;gap:4px}
+#ed .dur3 small{font-size:12px;color:var(--muted)}
+#ed .dur3 select{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235F574E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center !important;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:14px;padding:11px 30px 11px 12px;font-size:16px;min-height:48px;width:100%}
 #ed .chips{display:flex;flex-wrap:wrap;gap:8px}
 #ed .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;min-width:64px;padding:0 14px;font-size:15px}
 #ed .chip[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:var(--on-dark)}
@@ -1433,7 +1437,7 @@ function renderTreatments() {
 }
 
 function presets() { return arr("discountPresets").map(num).filter(n => n > 0 && n <= 100); }
-function durations() { const d = arr("durations").map(num).filter(n => n > 0); return d.length ? d : [12]; }
+function durations() { const d = [...new Set(arr("durations").map(num).filter(n => n > 0))]; return d.length ? d : [12]; }
 function renderPackages() {
   const c = cats(cfg.packages); if (st.pCat >= c.length) st.pCat = 0;
   const d = durations(); if (!d.includes(st.dur)) st.dur = d.includes(12) ? 12 : d[0];
@@ -1572,7 +1576,12 @@ function setView(v) {
 /* ---------- editor: simple, tap-first settings ---------- */
 const TABS = ["Business", "Packages", "Treatments", "Products", "Device", "Local offer", "Account"];
 const CURRENCIES = ["$", "€", "£", "₪", "C$", "A$"];
-const MONTHS = [3, 6, 9, 12, 18, 24, 36];
+const MONTHS = [1, 2, 3, 4, 6, 8, 9, 10, 12, 15, 18, 24, 30, 36, 48, 60];
+// program lengths: three dropdowns of set month values
+function durPick() {
+  const d = arr("durations").map(num).filter(n => n > 0).slice(0, 3); while (d.length < 3) d.push([6, 12, 24].find(n => !d.includes(n)) || 12);
+  return `<div class="fld"><span class="fl">Program lengths (months)</span><div class="dur3">${d.map((v, i) => `<label for="e-dur-${i}"><small>Option ${i + 1}</small><select id="e-dur-${i}" data-dur="${i}">${MONTHS.concat(MONTHS.includes(v) ? [] : [v]).sort((a, b) => a - b).map(n => `<option value="${n}" ${n === v ? "selected" : ""}>${n} months</option>`).join("")}</select></label>`).join("")}</div></div>`;
+}
 const DISCOUNTS = [5, 10, 15, 20, 25, 30, 40, 50];
 const PALETTES = [["champagne", "Stone", "#7A4E2D", "#E9E4DC"], ["sage", "Sage", "#4F6B45", "#E6E9E0"], ["slate", "Slate", "#34518F", "#E4E7EC"], ["rose", "Rose", "#8C3B5A", "#EFE4E4"]];
 const LISTS = {
@@ -1654,7 +1663,7 @@ function renderEditor() {
   if (t === "Business") h = `<div class="grp">${fld("Business name", "name", "", cfg.name === DEFAULTS.name ? "" : cfg.name, "Your business name")}<small class="hint">Shown in the browser tab and on the sign-in screen.</small></div>` +
     `<div class="grp">${pick("Currency", "currency", cfg.currency, CURRENCIES.map(c => [c, c]))}<div class="fld"><span class="fl">Color theme</span><div class="pal">${PALETTES.map(p => `<button type="button" data-act="pal" data-v="${p[0]}" aria-pressed="${(cfg.palette || "champagne") === p[0]}"><i style="background:linear-gradient(135deg,${p[3]} 50%,${p[2]} 50%)"></i>${p[1]}</button>`).join("")}</div></div>` +
     sw("Spa photos in the background", "showPhotos", cfg.showPhotos !== false) + `</div>`;
-  if (t === "Packages") h = `<div class="grp">${chips("Program lengths", "durations", cfg.durations, MONTHS, " mo")}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
+  if (t === "Packages") h = `<div class="grp">${durPick()}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
   if (t === "Treatments") h = edList("treatments");
   if (t === "Products") h = edList("products");
   if (t === "Device") { const d = cfg.device || (cfg.device = clone(DEFAULTS.device));
@@ -1693,6 +1702,7 @@ document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; renderEditor(); const n = document.getElementById(t.id); if (n) n.focus(); e.stopImmediatePropagation(); return; }
   if (t.dataset.feat) { const v = String(getPath(t.dataset.feat) || ""); setPath(t.dataset.feat, (/^\s*-/.test(v) ? "-" : "") + t.value); save(); renderPage(); return; }
+  if (t.dataset.dur) { cfg.durations = [0, 1, 2].map(i => +$("#e-dur-" + i).value); st.dur = null; save(); renderPage(); return; }
   if (t.dataset.offer) { const i = +t.dataset.offer, r = t.closest(".lrow"); cfg.localOffers[i] = `${r.querySelector('[data-part="p"]').value} ${r.querySelector('[data-part="c"]').value.trim().toUpperCase()}`; save(); renderPage(); return; }
 }, true);
 
