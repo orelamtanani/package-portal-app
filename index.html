@@ -961,6 +961,62 @@ html{scroll-snap-type:none}
 .acct{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
 .acct p{font-size:14px}
 @media (max-width:700px){#nav .nav-set span{display:none}}
+/* settings panel, simple pass */
+#ed .ed-b{background:var(--bg);gap:14px;display:flex;flex-direction:column}
+#ed .ed-b>*{flex:none}
+#ed .fl{font-size:13px;font-weight:500;color:var(--muted)}
+#ed .fld{gap:7px}
+#ed .fld input,#ed .fld select,#ed .fld textarea{background:var(--card);font-size:16px;min-height:48px}
+#ed .fld select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235F574E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:40px}
+#ed .grp{display:grid;gap:14px;background:var(--card);border-radius:22px;padding:18px}
+#ed .grp .fld input,#ed .grp .fld select,#ed .grp .fld textarea,#ed .acc .fld input,#ed .acc .fld select,#ed .acc .fld textarea{background:var(--bg)}
+#ed .sub{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 4px -4px}
+#ed .money{display:flex;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+#ed .money b{padding:0 4px 0 16px;font-weight:500;color:var(--muted)}
+#ed .money input{border:0;border-radius:0;padding-left:4px;background:transparent !important}
+#ed .swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px}
+#ed .swrow small{display:block;font-size:12px;color:var(--muted)}
+#ed .sw{flex:none;width:54px;height:32px;border-radius:999px;border:0;background:var(--line);position:relative;transition:background .2s}
+#ed .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+#ed .sw[aria-checked="true"]{background:var(--good)}
+#ed .sw[aria-checked="true"]::after{transform:translateX(22px)}
+#ed .chips{display:flex;flex-wrap:wrap;gap:8px}
+#ed .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;min-width:64px;padding:0 14px;font-size:15px}
+#ed .chip[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:var(--on-dark)}
+#ed .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ed .pal button{border:2px solid transparent;background:var(--bg);border-radius:16px;padding:10px 4px;display:grid;justify-items:center;gap:6px;font-size:13px;min-height:44px}
+#ed .pal i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+#ed .pal button[aria-pressed="true"]{border-color:var(--dark)}
+#ed .lrows{display:grid;gap:8px}
+#ed .lrow{display:flex;gap:8px;align-items:center}
+#ed .lrow input,#ed .lrow select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:11px 14px;font-size:16px;min-height:46px}
+#ed .lrow select{flex:0 0 120px}
+#ed .x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1}
+#ed .x:hover{background:var(--soft)}
+#ed .inc{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg)}
+#ed .inc[aria-pressed="true"]{background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat;border-color:var(--good)}
+#ed .addln{justify-self:start;border:0;background:none;color:var(--accent);font-weight:500;font-size:15px;min-height:40px;padding:0 4px}
+#ed .acc{background:var(--card);border-radius:20px;overflow:hidden}
+#ed .acc-h{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 16px;min-height:64px;text-align:left}
+#ed .acc-h img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;background:#fff}
+#ed .acc-t{flex:1;display:grid;min-width:0}
+#ed .acc-t b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed .acc-t small{font-size:13px;color:var(--muted)}
+#ed .chev{width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 6px 4px;transition:transform .2s}
+#ed .acc.open .chev{transform:rotate(-135deg);margin-bottom:-4px}
+#ed .acc.open{box-shadow:0 0 0 2px var(--dark)}
+#ed .acc-b{display:grid;gap:14px;padding:4px 16px 16px}
+#ed .acc-f{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+#ed .acc-f .mini{min-height:38px;padding:0 14px;font-size:13px}
+#ed .mini.danger{color:#A33A2A;margin-left:auto}
+#ed .addcard{border:1.5px dashed var(--line);background:transparent;border-radius:20px;min-height:56px;font-size:15px;font-weight:500;color:var(--accent)}
+#ed .ph{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:18px;padding:10px}
+#ed .ph img,#ed .ph0{width:88px;height:88px;border-radius:14px;object-fit:cover;flex:none;background:#fff}
+#ed .ph0{display:grid;place-items:center;color:var(--muted);border:1.5px dashed var(--line);background:transparent}
+#ed .phb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ed .phb .btn{cursor:pointer;display:inline-flex;align-items:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#ed .acct{background:var(--card);border:0}
 </style>
 </head>
 <body>
@@ -1513,58 +1569,134 @@ function setView(v) {
   renderPage(); window.scrollTo(0, 0);
 }
 
-/* ---------- editor ---------- */
-const TABS = ["Business", "Packages", "Treatments", "Device", "Products", "Local offer", "Account"];
+/* ---------- editor: simple, tap-first settings ---------- */
+const TABS = ["Business", "Packages", "Treatments", "Products", "Device", "Local offer", "Account"];
+const CURRENCIES = ["$", "€", "£", "₪", "C$", "A$"];
+const MONTHS = [3, 6, 9, 12, 18, 24, 36];
+const DISCOUNTS = [5, 10, 15, 20, 25, 30, 40, 50];
+const PALETTES = [["champagne", "Stone", "#7A4E2D", "#E9E4DC"], ["sage", "Sage", "#4F6B45", "#E6E9E0"], ["slate", "Slate", "#34518F", "#E4E7EC"], ["rose", "Rose", "#8C3B5A", "#EFE4E4"]];
 const LISTS = {
-  treatments: { label: "treatment", blank: { name: "New treatment", price: 0, category: "", desc: "" }, fields: [["name", "Name"], ["price", "Price", "number"], ["category", "Category (e.g. Face, Body)"], ["desc", "Description", "area"]] },
-  packages: { label: "package", blank: { name: "New package", category: "", hint: "", price: 0, desc: "", features: [] }, fields: [["name", "Name"], ["category", "Category"], ["hint", "Short line under the name"], ["price", "Total price", "number"], ["features", "What's included, one per line. Start a line with - to show it as not included.", "lines"]] },
-  products: { label: "product", blank: { name: "New product", price: 0, desc: "", tag: "", details: "", benefits: [] }, fields: [["name", "Name"], ["price", "Price", "number"], ["desc", "Short description"], ["tag", "Tag on the picture (e.g. Day care)"], ["benefits", "Labels on the picture, one per line (the first two are shown)", "lines"]] },
-  devService: { label: "step", blank: { title: "New step", desc: "" }, fields: [["title", "Title"], ["desc", "Short line"]] },
-  devTech: { label: "point", blank: { title: "New point", desc: "" }, fields: [["title", "Title"], ["desc", "Short line"]] },
-  deviceFeatures: { label: "label", blank: { title: "New label", desc: "" }, fields: [["title", "Label"]] },
-  terms: { label: "policy", blank: { title: "New policy", desc: "" }, fields: [["title", "Title"], ["desc", "Text", "area"]] },
-  hours: { label: "row", blank: { days: "", time: "" }, fields: [["days", "Days"], ["time", "Hours"]] }
+  treatments: { label: "treatment", blank: { name: "New treatment", price: 0, category: "", desc: "" } },
+  packages: { label: "package", blank: { name: "New package", category: "", hint: "", price: 0, desc: "", features: ["New benefit"] } },
+  products: { label: "product", blank: { name: "New product", price: 0, desc: "", tag: "", details: "", benefits: [], photo: "" } },
+  devService: { label: "step", blank: { title: "New step", desc: "" } },
+  devTech: { label: "point", blank: { title: "New point", desc: "" } },
+  deviceFeatures: { label: "label", blank: { title: "New label", desc: "" } },
+  terms: { label: "policy", blank: { title: "New policy", desc: "" } },
+  hours: { label: "row", blank: { days: "", time: "" } }
 };
-function fld(label, path, type, val) {
-  const id = "e-" + path.replace(/\./g, "-");
-  const l = `<label class="fld" for="${id}">${esc(label)}`;
-  if (type === "area") return `${l}<textarea id="${id}" data-path="${path}">${esc(val)}</textarea></label>`;
-  if (type === "lines") return `${l}<textarea id="${id}" data-path="${path}" data-type="lines">${esc((Array.isArray(val) ? val : []).join("\n"))}</textarea></label>`;
-  if (type === "nums") return `${l}<input id="${id}" data-path="${path}" data-type="nums" value="${esc((Array.isArray(val) ? val : []).join(", "))}"></label>`;
-  if (type === "bool") return `${l}<select id="${id}" data-path="${path}" data-type="bool"><option value="1" ${val ? "selected" : ""}>Yes</option><option value="0" ${val ? "" : "selected"}>No</option></select></label>`;
-  if (type === "number") return `${l}<input id="${id}" type="number" step="any" data-path="${path}" data-type="number" value="${esc(val)}"></label>`;
-  return `${l}<input id="${id}" data-path="${path}" value="${esc(val)}"></label>`;
+const getPath = path => path.split(".").reduce((o, k) => o == null ? o : o[k], cfg);
+const fid = path => "e-" + path.replace(/\./g, "-");
+// plain fields
+function fld(label, path, type, val, ph) {
+  const id = fid(path), l = `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span>`;
+  if (type === "area") return `${l}<textarea id="${id}" data-path="${path}" rows="2" placeholder="${esc(ph || "")}">${esc(val)}</textarea></label>`;
+  if (type === "number") return `${l}<input id="${id}" type="number" inputmode="decimal" step="any" min="0" data-path="${path}" data-type="number" value="${esc(val)}"></label>`;
+  if (type === "money") return `${l}<span class="money"><b>${esc(cfg.currency || "$")}</b><input id="${id}" type="number" inputmode="decimal" step="any" min="0" data-path="${path}" data-type="number" value="${esc(val)}"></span></label>`;
+  return `${l}<input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="${esc(ph || "")}"></label>`;
 }
-function listEd(key) {
-  const L = LISTS[key];
-  return arr(key).map((it, i) => `<div class="item"><div class="item-h"><span>${esc(it.name || it.title || it.days || L.label + " " + (i + 1))}</span><span>
-    <button class="mini" data-act="up" data-list="${key}" data-i="${i}" ${i ? "" : "disabled"} aria-label="Move up">↑</button>
-    <button class="mini" data-act="del" data-list="${key}" data-i="${i}">Remove</button></span></div>
-    ${L.fields.map(f => fld(f[1], `${key}.${i}.${f[0]}`, f[2], it[f[0]])).join("")}${key === "products" || key === "treatments" ? `<div class="fld"><label for="e-pp-${key}-${i}">Photo</label><input id="e-pp-${key}-${i}" type="file" accept="image/*" data-photo="${key}.${i}.photo"><span class="hint">${(key === "products" ? photoOf(it) : tphoto(it)) ? "A photo is set. Upload another to replace it." : "Optional. Without one, an icon or illustration is shown."}</span>${(key === "products" ? photoOf(it) : tphoto(it)) ? `<div><button class="mini" data-act="nopp" data-list="${key}" data-i="${i}">Remove photo</button></div>` : ""}</div>` : ""}</div>`).join("") + `<button class="btn btn-line btn-sm" data-act="add" data-list="${key}">Add ${L.label}</button>`;
+// on/off switch
+const sw = (label, path, on, sub) => `<div class="swrow"><span><span class="fl">${esc(label)}</span>${sub ? `<small>${esc(sub)}</small>` : ""}</span><button type="button" class="sw" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}" data-act="tog" data-path="${path}"></button></div>`;
+// pick one from a dropdown
+function pick(label, path, val, opts) {
+  const id = fid(path);
+  return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><select id="${id}" data-path="${path}" data-type="${typeof opts[0][0] === "number" ? "number" : ""}">${opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(val) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+}
+// category: choose an existing one, or add a new one
+function catPick(label, path, val, list) {
+  const id = fid(path), all = cats(list);
+  if (st.newCat === path || (val && !all.includes(val))) return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="Type the new category"></label>`;
+  return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><select id="${id}" data-path="${path}" data-cat="1">${val ? "" : '<option value="" selected>Choose</option>'}${all.map(c => `<option ${c === val ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">+ New category</option></select></label>`;
+}
+// several choices as tap chips (numbers)
+function chips(label, path, sel, opts, unit) {
+  const s = (Array.isArray(sel) ? sel : []).map(num);
+  return `<div class="fld"><span class="fl">${esc(label)}</span><div class="chips">${opts.map(n => `<button type="button" class="chip" data-act="chip" data-path="${path}" data-v="${n}" aria-pressed="${s.includes(n)}">${n}${unit}</button>`).join("")}</div></div>`;
+}
+// a list of short lines, each its own row
+function rows(label, path, list, opts = {}) {
+  const L = Array.isArray(list) ? list : [];
+  return `<div class="fld"><span class="fl">${esc(label)}</span><div class="lrows">${L.map((x, i) => {
+    const neg = opts.feat && /^\s*-/.test(x), txt = opts.feat ? String(x).replace(/^\s*-\s*/, "") : x;
+    return `<div class="lrow">${opts.feat ? `<button type="button" class="inc" data-act="featneg" data-path="${path}.${i}" aria-pressed="${!neg}" aria-label="${neg ? "Not included" : "Included"}" title="${neg ? "Not included" : "Included"}"></button>` : ""}<input id="${fid(path + "." + i)}" value="${esc(txt)}" ${opts.feat ? `data-feat="${path}.${i}"` : `data-path="${path}.${i}"`} aria-label="${esc(label)} ${i + 1}"><button type="button" class="x" data-act="rdel" data-path="${path}" data-i="${i}" aria-label="Remove line">×</button></div>`;
+  }).join("")}</div><button type="button" class="addln" data-act="radd" data-path="${path}">+ Add line</button>${opts.hint ? `<small class="hint">${esc(opts.hint)}</small>` : ""}</div>`;
+}
+// photo tile with preview
+function photo(label, path, src) {
+  return `<div class="fld"><span class="fl">${esc(label)}</span><div class="ph">${src ? `<img src="${esc(src)}" alt="">` : `<span class="ph0" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg></span>`}
+    <span class="phb"><label class="btn btn-ink btn-sm" for="${fid(path)}">${src ? "Change photo" : "Upload photo"}</label><input id="${fid(path)}" class="vh" type="file" accept="image/*" data-photo="${path}">${src ? `<button type="button" class="mini" data-act="rmph" data-path="${path}">Remove</button>` : ""}</span></div></div>`;
+}
+// collapsible card per item; one open at a time
+function card(key, i, title, sub, thumb, body) {
+  const open = st.open === key + "." + i, n = arr(key).length;
+  return `<div class="acc ${open ? "open" : ""}"><button type="button" class="acc-h" data-act="open" data-v="${key}.${i}" aria-expanded="${open}">${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}<span class="acc-t"><b>${esc(title || LISTS[key].label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></button>
+    ${open ? `<div class="acc-b">${body}<div class="acc-f"><button type="button" class="mini" data-act="up" data-list="${key}" data-i="${i}" ${i ? "" : "disabled"}>Move up</button><button type="button" class="mini" data-act="down" data-list="${key}" data-i="${i}" ${i < n - 1 ? "" : "disabled"}>Move down</button><button type="button" class="mini danger" data-act="del" data-list="${key}" data-i="${i}">Delete</button></div></div>` : ""}</div>`;
+}
+const addBtn = key => `<button type="button" class="addcard" data-act="add" data-list="${key}">+ Add ${LISTS[key].label}</button>`;
+const price = v => num(v) ? money2(num(v)) : "";
+function edList(key) {
+  const L = arr(key);
+  if (key === "treatments") return L.map((t, i) => card(key, i, t.name, [t.category, price(t.price)].filter(Boolean).join(" · "), tphoto(t),
+    fld("Name", `treatments.${i}.name`, "", t.name) + `<div class="row2">${catPick("Category", `treatments.${i}.category`, t.category, L)}${fld("Price per session", `treatments.${i}.price`, "money", t.price)}</div>` +
+    fld("Short description", `treatments.${i}.desc`, "area", t.desc) + photo("Photo", `treatments.${i}.photo`, tphoto(t)))).join("") + addBtn(key);
+  if (key === "packages") return L.map((p, i) => card(key, i, p.name, [p.category, price(p.price)].filter(Boolean).join(" · "), "",
+    `<div class="row2">${fld("Package name", `packages.${i}.name`, "", p.name)}${catPick("Category", `packages.${i}.category`, p.category, L)}</div>` +
+    `<div class="row2">${fld("Total price", `packages.${i}.price`, "money", p.price)}${fld("Line above the name", `packages.${i}.hint`, "", p.hint || "", "e.g. The perfect start")}</div>` +
+    rows("What's included", `packages.${i}.features`, p.features, { feat: true, hint: "Tap the circle to mark a line as not included." }))).join("") + addBtn(key);
+  if (key === "products") return L.map((p, i) => card(key, i, p.name, price(p.price), photoOf(p),
+    photo("Product photo", `products.${i}.photo`, photoOf(p)) + `<div class="row2">${fld("Name", `products.${i}.name`, "", p.name)}${fld("Price", `products.${i}.price`, "money", p.price)}</div>` +
+    fld("Short description", `products.${i}.desc`, "", p.desc) + fld("Tag on the photo", `products.${i}.tag`, "", p.tag === undefined ? (TAGS[String(p.name || "").trim().toLowerCase()] || "") : p.tag, "e.g. Day care"))).join("") + addBtn(key);
+  return L.map((f, i) => card(key, i, f.title, f.desc, "", fld("Title", `${key}.${i}.title`, "", f.title) + fld("Short line", `${key}.${i}.desc`, "", f.desc))).join("") + addBtn(key);
 }
 function renderEditor() {
   $("#tabs").innerHTML = TABS.map((t, i) => `<button data-act="tab" data-i="${i}" aria-pressed="${i === st.tab}">${t}</button>`).join("");
   const t = TABS[st.tab]; let h = "";
-  if (t === "Business") h = fld("Business name (shown in the browser tab and on the sign-in screen)", "name", "", cfg.name) + `<div class="row2">${fld("Currency symbol", "currency", "", cfg.currency)}<label class="fld" for="e-palette">Color theme<select id="e-palette" data-path="palette">${[["champagne", "Stone and bronze"], ["sage", "Sage"], ["slate", "Slate blue"], ["rose", "Rose"]].map(p => `<option value="${p[0]}" ${cfg.palette === p[0] ? "selected" : ""}>${p[1]}</option>`).join("")}</select></label></div>` + fld("Show the spa photos", "showPhotos", "bool", cfg.showPhotos !== false);
-  if (t === "Treatments") h = listEd("treatments");
-  if (t === "Packages") h = fld("Program lengths in months, comma separated", "durations", "nums", cfg.durations) + fld("Quick discount buttons in percent, comma separated (optional, e.g. 5, 10, 15)", "discountPresets", "nums", cfg.discountPresets) + fld("Line under the packages", "packagesNote", "", cfg.packagesNote) + `<p class="hint">Monthly price is the total divided by the program length. With three packages in a category, the middle one is shown larger in the center. Lines that are new compared with the package before get a plus sign.</p>` + listEd("packages");
-  if (t === "Products") h = listEd("products");
+  if (t === "Business") h = `<div class="grp">${fld("Business name", "name", "", cfg.name === DEFAULTS.name ? "" : cfg.name, "Your business name")}<small class="hint">Shown in the browser tab and on the sign-in screen.</small></div>` +
+    `<div class="grp">${pick("Currency", "currency", cfg.currency, CURRENCIES.map(c => [c, c]))}<div class="fld"><span class="fl">Color theme</span><div class="pal">${PALETTES.map(p => `<button type="button" data-act="pal" data-v="${p[0]}" aria-pressed="${(cfg.palette || "champagne") === p[0]}"><i style="background:linear-gradient(135deg,${p[3]} 50%,${p[2]} 50%)"></i>${p[1]}</button>`).join("")}</div></div>` +
+    sw("Spa photos in the background", "showPhotos", cfg.showPhotos !== false) + `</div>`;
+  if (t === "Packages") h = `<div class="grp">${chips("Program lengths", "durations", cfg.durations, MONTHS, " mo")}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
+  if (t === "Treatments") h = edList("treatments");
+  if (t === "Products") h = edList("products");
   if (t === "Device") { const d = cfg.device || (cfg.device = clone(DEFAULTS.device));
-    h = fld("Show the device section", "device.show", "bool", d.show !== false) + fld("Device name", "device.name", "", d.name) + fld("Headline under the name", "device.tag", "", d.tag === undefined ? "" : d.tag) + fld("Supporting sentence", "device.sub", "area", d.sub) + fld("Words on the round seal", "device.seal", "", d.seal || "LED light therapy · At home") +
-      fld("Benefits, one per line. Add a second line of detail after a | (three or four look best)", "device.benefits", "lines", d.benefits) + fld("What is included, one per line", "device.includes", "lines", d.includes) +
-      `<div class="row2">${fld("Price", "device.price", "number", d.price)}${fld("Text beside the price", "device.unit", "", d.unit)}</div>` + fld("Note under the price", "device.note", "", d.note) +
-      `<div class="fld"><label for="e-devph">Photo</label><input id="e-devph" type="file" accept="image/*" data-photo="device.photo"><span class="hint">Upload a photo of your own device to replace the sample picture.</span>${d.photo !== "" ? `<div><button class="mini" data-act="nodev">Remove photo</button></div>` : ""}</div>` +
-      `<h3 style="font-size:18px">Service</h3>` + fld("Service headline", "device.serviceTitle", "", d.serviceTitle) + listEd("devService") +
-      `<h3 style="font-size:18px">Technology</h3><p class="hint">Four short points look best.</p>` + listEd("devTech"); }
-  if (t === "Local offer") h = fld("Label", "localTitle", "", cfg.localTitle) + fld("Offers, one per line: percent then coupon code", "localOffers", "lines", cfg.localOffers) + fld("Accept any 5-digit ZIP code", "anyZip", "bool", cfg.anyZip) + fld("ZIP codes with an area name, one per line: ZIP then area name", "zips", "lines", cfg.zips) + `<p class="hint">With any ZIP accepted, the list is only used to show the area name. Set it to No to accept only the ZIP codes listed.</p>`;
-  if (t === "Account") h = `<div class="acct"><p>Signed in as <b>${esc(Auth.email || "")}</b></p><p class="small">${esc(Auth.where)}</p><div class="cta"><button class="btn btn-ink btn-sm" data-act="signout">Sign out</button></div></div><p class="small">Backup: copy the code below to keep a copy of your settings, or paste a code and load it.</p>
-    <label class="fld" for="e-json">Settings code<textarea id="e-json" style="min-height:220px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea></label>
-    <div class="cta"><button class="btn btn-accent btn-sm" data-act="copy-json">Copy settings</button><button class="btn btn-line btn-sm" data-act="load-json">Load pasted settings</button><button class="btn btn-line btn-sm" data-act="reset">Reset to sample content</button></div><p class="small" id="jsonmsg" aria-live="polite"></p>`;
+    h = `<div class="grp">${sw("Show the device section", "device.show", d.show !== false)}</div>` + (d.show === false ? "" :
+      `<div class="grp">${photo("Device photo", "device.photo", typeof d.photo === "string" && d.photo.startsWith("data:image/") ? d.photo : "")}${fld("Device name", "device.name", "", d.name)}${fld("Headline", "device.tag", "", d.tag || "")}${fld("Supporting sentence", "device.sub", "area", d.sub)}</div>` +
+      `<div class="grp"><div class="row2">${fld("Price", "device.price", "money", d.price)}${pick("Price is", "device.unit", d.unit || "", [["per device", "per device"], ["one time", "one time"], ["per month", "per month"], ["", "no label"]])}</div>${fld("Note under the price", "device.note", "", d.note)}</div>` +
+      `<div class="grp">${rows("Benefits", "device.benefits", d.benefits, { hint: "Three look best." })}${rows("What's included", "device.includes", d.includes)}</div>` +
+      `<p class="sub">Service steps</p>` + edList("devService") + `<p class="sub">Technology points</p>` + edList("devTech")); }
+  if (t === "Local offer") { const O = arr("localOffers");
+    h = `<div class="grp">${fld("Button label", "localTitle", "", cfg.localTitle)}${sw("Accept any ZIP code", "anyZip", cfg.anyZip, "Off: only the ZIP codes below win")}</div>` +
+      `<div class="grp"><div class="fld"><span class="fl">Discount codes</span><div class="lrows">${O.map((l, i) => { const m = /^\s*(\d+(?:\.\d+)?)\s*%?\s*(\S*)/.exec(l) || [0, "10", ""];
+        return `<div class="lrow"><select id="e-off-${i}-p" data-offer="${i}" data-part="p" aria-label="Discount ${i + 1}">${DISCOUNTS.concat(DISCOUNTS.includes(+m[1]) ? [] : [+m[1]]).map(n => `<option value="${n}" ${n === +m[1] ? "selected" : ""}>${n}% off</option>`).join("")}</select><input id="e-off-${i}-c" data-offer="${i}" data-part="c" value="${esc(m[2])}" placeholder="CODE" aria-label="Code ${i + 1}" autocapitalize="characters"><button type="button" class="x" data-act="rdel" data-path="localOffers" data-i="${i}" aria-label="Remove code">×</button></div>`; }).join("")}</div><button type="button" class="addln" data-act="radd" data-path="localOffers" data-v="10 LOCAL10">+ Add code</button></div></div>` +
+      (cfg.anyZip ? "" : `<div class="grp">${rows("ZIP codes (ZIP, then area name)", "zips", cfg.zips)}</div>`); }
+  if (t === "Account") h = `<div class="acct"><p>Signed in as <b>${esc(Auth.email || "")}</b></p><p class="small">${esc(Auth.where)}</p><div class="cta"><button class="btn btn-ink btn-sm" data-act="signout">Sign out</button></div></div>
+    <div class="grp"><span class="fl">Start over</span><p class="small">Replace everything with the sample packages, treatments and products.</p><div class="cta"><button class="btn btn-line btn-sm" data-act="reset">Reset to sample content</button></div><p class="small" id="jsonmsg" aria-live="polite"></p></div>`;
   $("#ed-body").innerHTML = h;
-  if (t === "Account") $("#e-json").value = JSON.stringify(cfg);
   showSaveState();
 }
-function showSaveState() { const e = $("#ed-foot"); if (e) e.textContent = Auth.saving ? "Saving..." : Auth.saveErr ? "Could not save: " + Auth.saveErr + ". Your changes will be saved again on the next edit." : saveOK ? "Changes save automatically to your account." : "Storage is blocked, so changes will not be kept. Use Account to copy your settings."; }
+document.addEventListener("click", e => {
+  const a = e.target.closest("#ed [data-act]"); if (!a) return;
+  const act = a.dataset.act, p = a.dataset.path;
+  if (act === "open") { st.open = st.open === a.dataset.v ? "" : a.dataset.v; st.newCat = ""; renderEditor(); const o = $("#ed .acc.open"); if (o) o.scrollIntoView({ block: "nearest" }); }
+  else if (act === "tog") { setPath(p, !(a.getAttribute("aria-checked") === "true")); changed(true); }
+  else if (act === "pal") { cfg.palette = a.dataset.v; changed(true); }
+  else if (act === "chip") { const v = +a.dataset.v; let s = (getPath(p) || []).map(num); s = s.includes(v) ? s.filter(x => x !== v) : s.concat(v).sort((x, y) => x - y); if (p === "durations" && !s.length) return; setPath(p, s); changed(true); }
+  else if (act === "featneg") { const v = String(getPath(p) || ""); setPath(p, /^\s*-/.test(v) ? v.replace(/^\s*-\s*/, "") : "-" + v); changed(true); }
+  else if (act === "radd") { const l = Array.isArray(getPath(p)) ? getPath(p) : []; l.push(a.dataset.v || ""); setPath(p, l); changed(true); const f = document.getElementById(fid(p + "." + (l.length - 1))); if (f && f.tagName === "INPUT") f.focus(); }
+  else if (act === "rdel") { getPath(p).splice(+a.dataset.i, 1); changed(true); }
+  else if (act === "rmph") { setPath(p, ""); changed(true); }
+  else if (act === "down") { const l = cfg[a.dataset.list], i = +a.dataset.i; [l[i + 1], l[i]] = [l[i], l[i + 1]]; st.open = a.dataset.list + "." + (i + 1); changed(true); }
+  else if (act === "up") { st.open = a.dataset.list + "." + (+a.dataset.i - 1); }
+  else if (act === "add") { st.open = a.dataset.list + "." + arr(a.dataset.list).length; }
+  else if (act === "del") { st.open = ""; }
+}, true);
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; renderEditor(); const n = document.getElementById(t.id); if (n) n.focus(); e.stopImmediatePropagation(); return; }
+  if (t.dataset.feat) { const v = String(getPath(t.dataset.feat) || ""); setPath(t.dataset.feat, (/^\s*-/.test(v) ? "-" : "") + t.value); save(); renderPage(); return; }
+  if (t.dataset.offer) { const i = +t.dataset.offer, r = t.closest(".lrow"); cfg.localOffers[i] = `${r.querySelector('[data-part="p"]').value} ${r.querySelector('[data-part="c"]').value.trim().toUpperCase()}`; save(); renderPage(); return; }
+}, true);
+
+function showSaveState() { const e = $("#ed-foot"); if (e) e.textContent = Auth.saving ? "Saving..." : Auth.saveErr ? "Could not save: " + Auth.saveErr + ". Your changes will be saved again on the next edit." : saveOK ? "Changes save automatically to your account." : "Storage is blocked, so changes will not be kept."; }
 function setPath(path, v) { const k = path.split("."); let o = cfg; for (let i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; }
 
 /* ---------- events ---------- */
@@ -1599,8 +1731,6 @@ document.addEventListener("click", e => {
   else if (act === "nophoto") { cfg.heroImage = ""; changed(true); }
   else if (act === "nodev") { cfg.device.photo = ""; changed(true); }
   else if (act === "nopp") { cfg[a.dataset.list][i].photo = ""; changed(true); }
-  else if (act === "copy-json") copy(JSON.stringify(cfg), $("#jsonmsg"));
-  else if (act === "load-json") { try { const o = JSON.parse($("#e-json").value); if (!o || typeof o !== "object" || Array.isArray(o)) throw 0; cfg = Object.assign(clone(DEFAULTS), o); changed(true); $("#jsonmsg").textContent = "Settings loaded."; } catch (x) { $("#jsonmsg").textContent = "That code could not be read. Paste the full settings code and try again."; } }
   else if (act === "reset") { if (!st.resetArmed) { st.resetArmed = true; a.textContent = "Click again to erase your settings"; } else { st.resetArmed = false; cfg = clone(DEFAULTS); changed(true); $("#jsonmsg").textContent = "Sample content restored."; } }
 });
 function changed(reEdit) { save(); renderPage(); if (reEdit) renderEditor(); }
