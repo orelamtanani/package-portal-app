@@ -1003,6 +1003,11 @@ html{scroll-snap-type:none}
 #ed .acc{background:var(--card);border-radius:20px;overflow:hidden}
 #ed .acc-h{width:100%;display:flex;align-items:center;gap:12px;border:0;background:none;padding:12px 16px;min-height:64px;text-align:left}
 #ed .acc-h img{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;background:#fff}
+#ed .acc-r{display:flex;align-items:center;gap:8px;padding-right:12px}
+#ed .acc-r .acc-h{flex:1;min-width:0}
+#ed .acc-r .chev{order:-1;transform:rotate(-45deg);margin:0 2px 0 0;flex:none}
+#ed .acc-cat{appearance:none;-webkit-appearance:none;flex:none;width:148px;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 34px 0 14px;font:inherit;font-size:16px;color:var(--ink);text-overflow:ellipsis;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235F574E' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center}
+@media (max-width:480px){#ed .acc-cat{width:118px}}
 #ed .acc-t{flex:1;display:grid;min-width:0}
 #ed .acc-t b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ed .acc-t small{font-size:13px;color:var(--muted)}
@@ -1278,6 +1283,10 @@ const st = { tCat: 0, pCat: 0, dur: null, disc: "", amt: null, term: null, apr: 
 const money = n => esc(cfg.currency) + Math.round(n).toLocaleString("en-US");
 const money2 = n => esc(cfg.currency) + (Number.isInteger(n) ? n.toLocaleString("en-US") : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const cats = list => [...new Set((list || []).map(x => (x.category || "").trim()).filter(Boolean))];
+// treatments: Medical is always offered in settings; on the page it comes after the other categories, and "Other" holds treatments without one
+const MEDICAL = "Medical";
+const tcat = t => (t.category || "").trim() || "Other";
+const tcats = () => { const rank = c => c === "Other" ? 2 : c.toLowerCase() === "medical" ? 1 : 0; return [...new Set(arr("treatments").map(tcat))].sort((a, b) => rank(a) - rank(b)); };
 const arr = k => Array.isArray(cfg[k]) ? cfg[k] : [];
 const discPct = () => { const d = num(st.disc); return d > 0 && d <= 100 ? d : 0; };
 const offers = () => arr("localOffers").map(l => /^\s*(\d+(?:\.\d+)?)\s*%?\s+(\S+)/.exec(l)).filter(Boolean).map(m => ({ pct: +m[1], code: m[2] }));
@@ -1440,9 +1449,9 @@ function pack(name) {
   return `<svg viewBox="0 0 80 100" aria-hidden="true">${k}</svg>`;
 }
 function renderTreatments() {
-  const c = cats(cfg.treatments); if (st.tCat >= c.length) st.tCat = 0;
-  $("#tcats").innerHTML = c.length > 1 ? c.map((x, i) => `<button class="pill" data-act="tcat" data-i="${i}" aria-pressed="${i === st.tCat}">${esc(x)}<span class="cnt">${cfg.treatments.filter(t => (t.category || "").trim() === x).length}</span></button>`).join("") : "";
-  const list = c.length > 1 ? cfg.treatments.filter(t => (t.category || "").trim() === c[st.tCat]) : cfg.treatments;
+  const c = tcats(); if (st.tCat >= c.length) st.tCat = 0;
+  $("#tcats").innerHTML = c.length > 1 ? c.map((x, i) => `<button class="pill" data-act="tcat" data-i="${i}" aria-pressed="${i === st.tCat}">${esc(x)}<span class="cnt">${cfg.treatments.filter(t => tcat(t) === x).length}</span></button>`).join("") : "";
+  const list = c.length > 1 ? cfg.treatments.filter(t => tcat(t) === c[st.tCat]) : cfg.treatments;
   $("#tgrid").innerHTML = list.map((t, i) => `<div class="tr c${i % 4}" style="animation-delay:${i * 45}ms">${tphoto(t) ? `<span class="tph"><img src="${esc(tphoto(t))}" alt=""></span>` : `<span class="ic" aria-hidden="true">${icon(t.name, i, 22)}</span>`}<div class="tr-t"><h3>${esc(t.name)}</h3>${t.desc ? `<p class="small">${esc(t.desc)}</p>` : ""}</div><span class="price">${money2(num(t.price))}</span></div>`).join("");
   $("#tgrid").style.setProperty("--rows", Math.max(1, Math.ceil($("#tgrid").children.length / 2)));
   fit();
@@ -1624,11 +1633,15 @@ function pick(label, path, val, opts) {
   return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><select id="${id}" data-path="${path}" data-type="${typeof opts[0][0] === "number" ? "number" : ""}">${opts.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(val) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
 }
 // category: choose an existing one, or add a new one
-function catPick(label, path, val, list) {
-  const id = fid(path), all = cats(list);
+const catList = path => { const all = cats(arr(path.split(".")[0])); return !path.startsWith("treatments.") || all.some(c => c.toLowerCase() === "medical") ? all : all.concat(MEDICAL); };
+const catOpts = (val, all) => `${val ? "" : '<option value="" selected>Choose</option>'}${all.map(c => `<option ${c === val ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">+ New category</option>`;
+function catPick(label, path, val) {
+  const id = fid(path), all = catList(path);
   if (st.newCat === path || (val && !all.includes(val))) return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><input id="${id}" data-path="${path}" value="${esc(val)}" placeholder="Type the new category"></label>`;
-  return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><select id="${id}" data-path="${path}" data-cat="1">${val ? "" : '<option value="" selected>Choose</option>'}${all.map(c => `<option ${c === val ? "selected" : ""}>${esc(c)}</option>`).join("")}<option value="__new">+ New category</option></select></label>`;
+  return `<label class="fld" for="${id}"><span class="fl">${esc(label)}</span><select id="${id}" data-path="${path}" data-cat="1">${catOpts(val, all)}</select></label>`;
 }
+// the same choice on a closed row, so treatments can be sorted without opening each one
+const catQuick = (path, val, name) => `<select class="acc-cat" id="${fid(path)}" data-path="${path}" data-cat="1" aria-label="Category for ${esc(name)}">${catOpts(val, catList(path))}</select>`;
 // several choices as tap chips (numbers)
 function chips(label, path, sel, opts, unit) {
   const s = (Array.isArray(sel) ? sel : []).map(num);
@@ -1648,20 +1661,20 @@ function photo(label, path, src) {
     <span class="phb"><label class="btn btn-ink btn-sm" for="${fid(path)}">${src ? "Change photo" : "Upload photo"}</label><input id="${fid(path)}" class="vh" type="file" accept="image/*" data-photo="${path}">${src ? `<button type="button" class="mini" data-act="rmph" data-path="${path}">Remove</button>` : ""}</span></div></div>`;
 }
 // collapsible card per item; one open at a time
-function card(key, i, title, sub, thumb, body) {
+function card(key, i, title, sub, thumb, body, quick) {
   const open = st.open === key + "." + i, n = arr(key).length;
-  return `<div class="acc ${open ? "open" : ""}"><button type="button" class="acc-h" data-act="open" data-v="${key}.${i}" aria-expanded="${open}">${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}<span class="acc-t"><b>${esc(title || LISTS[key].label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></button>
+  return `<div class="acc ${open ? "open" : ""}">${quick && !open ? '<div class="acc-r">' : ""}<button type="button" class="acc-h" data-act="open" data-v="${key}.${i}" aria-expanded="${open}">${thumb ? `<img src="${esc(thumb)}" alt="">` : ""}<span class="acc-t"><b>${esc(title || LISTS[key].label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></button>${quick && !open ? quick + "</div>" : ""}
     ${open ? `<div class="acc-b">${body}<div class="acc-f"><button type="button" class="mini" data-act="up" data-list="${key}" data-i="${i}" ${i ? "" : "disabled"}>Move up</button><button type="button" class="mini" data-act="down" data-list="${key}" data-i="${i}" ${i < n - 1 ? "" : "disabled"}>Move down</button><button type="button" class="mini danger" data-act="del" data-list="${key}" data-i="${i}">Delete</button></div></div>` : ""}</div>`;
 }
 const addBtn = key => `<button type="button" class="addcard" data-act="add" data-list="${key}">+ Add ${LISTS[key].label}</button>`;
 const price = v => num(v) ? money2(num(v)) : "";
 function edList(key) {
   const L = arr(key);
-  if (key === "treatments") return L.map((t, i) => card(key, i, t.name, [t.category, price(t.price)].filter(Boolean).join(" · "), tphoto(t),
-    fld("Name", `treatments.${i}.name`, "", t.name) + `<div class="row2">${catPick("Category", `treatments.${i}.category`, t.category, L)}${fld("Price per session", `treatments.${i}.price`, "money", t.price)}</div>` +
-    fld("Short description", `treatments.${i}.desc`, "area", t.desc) + photo("Photo", `treatments.${i}.photo`, tphoto(t)))).join("") + addBtn(key);
+  if (key === "treatments") return L.map((t, i) => card(key, i, t.name, price(t.price), tphoto(t),
+    fld("Name", `treatments.${i}.name`, "", t.name) + `<div class="row2">${catPick("Category", `treatments.${i}.category`, t.category)}${fld("Price per session", `treatments.${i}.price`, "money", t.price)}</div>` +
+    fld("Short description", `treatments.${i}.desc`, "area", t.desc) + photo("Photo", `treatments.${i}.photo`, tphoto(t)), catQuick(`treatments.${i}.category`, t.category, t.name))).join("") + addBtn(key);
   if (key === "packages") return L.map((p, i) => card(key, i, p.name, [p.category, price(p.price)].filter(Boolean).join(" · "), "",
-    `<div class="row2">${fld("Package name", `packages.${i}.name`, "", p.name)}${catPick("Category", `packages.${i}.category`, p.category, L)}</div>` +
+    `<div class="row2">${fld("Package name", `packages.${i}.name`, "", p.name)}${catPick("Category", `packages.${i}.category`, p.category)}</div>` +
     `<div class="row2">${fld("Total price", `packages.${i}.price`, "money", p.price)}${fld("Line above the name", `packages.${i}.hint`, "", p.hint || "", "e.g. The perfect start")}</div>` +
     rows("What's included", `packages.${i}.features`, p.features, { feat: true, hint: "Tap the circle to mark a line as not included." }))).join("") + addBtn(key);
   if (key === "products") return L.map((p, i) => card(key, i, p.name, price(p.price), photoOf(p),
@@ -1676,7 +1689,7 @@ function renderEditor() {
     `<div class="grp">${pick("Currency", "currency", cfg.currency, CURRENCIES.map(c => [c, c]))}<div class="fld"><span class="fl">Color theme</span><div class="pal">${PALETTES.map(p => `<button type="button" data-act="pal" data-v="${p[0]}" aria-pressed="${(cfg.palette || "champagne") === p[0]}"><i style="background:linear-gradient(135deg,${p[3]} 50%,${p[2]} 50%)"></i>${p[1]}</button>`).join("")}</div></div>` +
     sw("Spa photos in the background", "showPhotos", cfg.showPhotos !== false) + `</div>`;
   if (t === "Packages") h = `<div class="grp">${durPick()}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
-  if (t === "Treatments") h = edList("treatments");
+  if (t === "Treatments") h = `<p class="small">Choose a category for each treatment. Tap a treatment to edit it.</p>` + edList("treatments");
   if (t === "Products") h = edList("products");
   if (t === "Device") { const d = cfg.device || (cfg.device = clone(DEFAULTS.device));
     h = `<div class="grp">${sw("Show the device section", "device.show", d.show !== false)}</div>` + (d.show === false ? "" :
@@ -1713,7 +1726,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("input", e => {
   const t = e.target;
-  if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; renderEditor(); const n = document.getElementById(t.id); if (n) n.focus(); e.stopImmediatePropagation(); return; }
+  if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; st.open = t.dataset.path.replace(/\.category$/, ""); renderEditor(); const n = document.getElementById(t.id); if (n) { n.value = ""; n.focus(); } e.stopImmediatePropagation(); return; }
   if (t.dataset.feat) { const v = String(getPath(t.dataset.feat) || ""); setPath(t.dataset.feat, (/^\s*-/.test(v) ? "-" : "") + t.value); save(); renderPage(); return; }
   if (t.dataset.dur) { cfg.durations = [0, 1, 2].map(i => +$("#e-dur-" + i).value); st.dur = null; save(); renderPage(); return; }
   if (t.dataset.offer) { const i = +t.dataset.offer, r = t.closest(".lrow"); cfg.localOffers[i] = `${r.querySelector('[data-part="p"]').value} ${r.querySelector('[data-part="c"]').value.trim().toUpperCase()}`; save(); renderPage(); return; }
