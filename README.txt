@@ -22,3 +22,6 @@ NOTES
 - To update the app, replace the files on the host. Devices pick up the
   new version the next time they open the app while online (shown from the
   open after that).
+- Monthly subscription: Portal settings > Billing. The server part is
+  supabase/functions/billing (price is set at the top of index.ts). The Stripe
+  key is stored as STRIPE_SECRET_KEY in Supabase, never in these files.
