@@ -1022,6 +1022,9 @@ html{scroll-snap-type:none}
 #ed .phb .btn{cursor:pointer;display:inline-flex;align-items:center}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #ed .acct{background:var(--card);border:0}
+#offnote{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;max-width:calc(100vw - 28px);margin:0;padding:11px 18px;border-radius:999px;background:#2B2723;color:#F4F1EB;font-size:14.5px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+#offnote[hidden]{display:none}
+#g-priv{text-align:center;text-decoration:none}
 #ed .acc-ph{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--bg);color:var(--accent)}
 /* treatments: every row has the same photo tile, type size and height, whoever wrote it */
 .tr{margin:0;padding:11px 12px}
@@ -1191,6 +1194,7 @@ html{scroll-snap-type:none}
     <p class="gmsg" id="g-msg" aria-live="polite"></p>
     <button type="button" class="glink" id="g-forgot">Forgot password?</button>
     <p class="gnote" id="g-note"></p>
+    <a class="glink" id="g-priv" target="_blank" rel="noopener">Privacy policy</a>
   </div>
 </section>
 
@@ -1200,6 +1204,7 @@ html{scroll-snap-type:none}
   <div class="ed-b" id="ed-body"></div>
   <div class="ed-f" id="ed-foot"></div>
 </div></dialog>
+<p id="offnote" role="status" hidden></p>
 <canvas id="confetti" hidden></canvas>
 
 <script>
@@ -1656,7 +1661,8 @@ const Photos = {
   async load(path) {
     if (this.urls.has(path)) return this.urls.get(path);
     if (!this.wait.has(path)) this.wait.set(path, (async () => {
-      const u = Auth.user, b = await Auth.store.getPhoto(path);
+      const u = Auth.user, cloud = Auth.store === Cloud, had = cloud && await Keep.get("photo:" + path), b = had || await Auth.store.getPhoto(path);
+      if (cloud && !had && Auth.user === u) Keep.set("photo:" + path, b);
       if (Auth.user !== u) throw new Error("signed out");
       const url = URL.createObjectURL(b); this.urls.set(path, url); return url;
     })().finally(() => this.wait.delete(path)));
@@ -1668,6 +1674,12 @@ const Photos = {
       const box = im.parentElement; box.classList.remove("miss");
       this.load(im.dataset.res).then(url => { im.src = url; }, () => box.classList.add("miss"));
     });
+  },
+  // keep every photo the portal uses on this device, and drop the ones it no longer uses
+  async keep(c) {
+    const u = Auth.user, want = [...(c.results || []).flatMap(resFiles), ...(c.videos || []).map(v => v.poster)].filter(Boolean).map(p => "photo:" + p), have = await Keep.keys() || [];
+    for (const k of have) if (k !== "portal" && !want.includes(k)) await Keep.del(k);
+    for (const k of want) if (!have.includes(k)) try { const b = await Auth.store.getPhoto(k.slice(6)); if (Auth.user !== u) return; await Keep.set(k, b); } catch (e) {}
   },
   drop(...paths) { this.trash.push(...paths.filter(Boolean)); },
   // files go only after the settings that stopped using them are saved
@@ -2102,7 +2114,10 @@ function renderEditor() {
         return `<div class="lrow"><select id="e-off-${i}-p" data-offer="${i}" data-part="p" aria-label="Discount ${i + 1}">${DISCOUNTS.concat(DISCOUNTS.includes(+m[1]) ? [] : [+m[1]]).map(n => `<option value="${n}" ${n === +m[1] ? "selected" : ""}>${n}% off</option>`).join("")}</select><input id="e-off-${i}-c" data-offer="${i}" data-part="c" value="${esc(m[2])}" placeholder="CODE" aria-label="Code ${i + 1}" autocapitalize="characters"><button type="button" class="x" data-act="rdel" data-path="localOffers" data-i="${i}" aria-label="Remove code">×</button></div>`; }).join("")}</div><button type="button" class="addln" data-act="radd" data-path="localOffers" data-v="10 LOCAL10">+ Add code</button></div></div>` +
       (cfg.anyZip ? "" : `<div class="grp">${rows("ZIP codes (ZIP, then area name)", "zips", cfg.zips)}</div>`); }
   if (t === "Account") h = `<div class="acct"><p>Signed in as <b>${esc(Auth.email || "")}</b></p><p class="small">${esc(Auth.where)}</p><div class="cta"><button class="btn btn-ink btn-sm" data-act="signout">Sign out</button></div></div>
-    <div class="grp"><span class="fl">Start over</span><p class="small">Replace everything with the sample content, or empty the portal. Either way your own content, before and after photos and videos are deleted.</p><div class="cta"><button class="btn btn-line btn-sm" data-act="reset" data-v="sample">Reset to sample content</button><button class="btn btn-line btn-sm" data-act="reset" data-v="blank">Empty the portal</button></div><p class="small" id="jsonmsg" aria-live="polite"></p></div>`;
+    <div class="grp"><span class="fl">Start over</span><p class="small">Replace everything with the sample content, or empty the portal. Either way your own content, before and after photos and videos are deleted.</p><div class="cta"><button class="btn btn-line btn-sm" data-act="reset" data-v="sample">Reset to sample content</button><button class="btn btn-line btn-sm" data-act="reset" data-v="blank">Empty the portal</button></div><p class="small" id="jsonmsg" aria-live="polite"></p></div>
+    <div class="grp"><span class="fl">Delete account</span><p class="small">Permanently delete this account with its portal, photos and videos. This cannot be undone.</p><div class="cta"><button type="button" class="btn btn-line btn-sm" data-act="delacc">Delete account</button></div>
+      <div id="delacc" hidden><div class="fld"><label class="fl" for="delpw">Enter your password to confirm</label><input id="delpw" type="password" autocomplete="current-password"></div><div class="cta"><button type="button" class="btn btn-ink btn-sm" data-act="delgo">Delete permanently</button></div></div><p class="rerr" id="delmsg" role="alert"></p></div>
+    <p class="small"><a href="${esc(SITE)}privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>`;
   if (sec) h = `<div class="grp">${sw("Show this section in the portal", sec.path, sec.on())}</div>` + h;
   $("#ed-body").innerHTML = h;
   if (t === "Results" || t === "Videos") Photos.show($("#ed-body"));
@@ -2165,6 +2180,7 @@ document.addEventListener("click", e => {
   else if (act === "again") { st.zipState = "idle"; st.zip = ""; renderOffer(); const z = $("#zip"); if (z) z.focus(); }
   else if (act === "copy-code") copy(v, $("#copymsg"));
   else if (act === "apply") { st.disc = String(+v); setView("home"); go("packages"); }
+  else if (Auth.offline && (act === "sample" || act === "edit")) offNote("Connect to the internet to change your portal.");
   else if (act === "sample") { useSamples(); changed(); scrollTo(0, 0); }
   else if (act === "edit") { renderEditor(); $("#ed").showModal(); }
   else if (act === "close-ed") $("#ed").close();
@@ -2181,8 +2197,19 @@ document.addEventListener("click", e => {
   else if (act === "nophoto") { cfg.heroImage = ""; changed(true); }
   else if (act === "nodev") { cfg.device.photo = ""; changed(true); }
   else if (act === "nopp") { cfg[a.dataset.list][i].photo = ""; changed(true); }
+  else if (act === "delacc") { $("#delacc").hidden = false; a.hidden = true; $("#delpw").focus(); }
+  else if (act === "delgo") deleteAccount(a);
   else if (act === "reset") { if (st.resetArmed !== a.dataset.v) { renderEditor(); st.resetArmed = a.dataset.v; $(`#ed [data-act="reset"][data-v="${a.dataset.v}"]`).textContent = "Click again to erase your settings"; } else { st.resetArmed = false; arr("results").forEach(x => Photos.drop(...resFiles(x))); arr("videos").forEach(x => { vidStop(x); Photos.drop(x.video, x.poster); }); const name = cfg.name, blank = a.dataset.v === "blank"; cfg = blank ? BLANK() : clone(DEFAULTS); if (blank) cfg.name = name; changed(true); $("#jsonmsg").textContent = blank ? "The portal is empty." : "Sample content restored."; } }
 });
+async function deleteAccount(b) {
+  const pw = $("#delpw").value, say = t => { const m = $("#delmsg"); if (m) m.textContent = t; };
+  if (!pw) return say("Enter your password to confirm.");
+  b.disabled = true; say("Deleting your account...");
+  try {
+    await Auth.store.deleteAccount(Auth.email, pw);
+    LS.del("pp-last"); await Auth.signOut(true); $("#ed").close(); Gate.msg("Your account and everything in it were deleted.");
+  } catch (e) { b.disabled = false; say(e.message); }
+}
 function changed(reEdit) { save(); renderPage(); if (reEdit) renderEditor(); }
 
 document.addEventListener("input", e => {
@@ -2254,6 +2281,8 @@ try { if (location.hash === "#local-offer") st.view = "offer"; } catch (e) {}
 /* ---------- accounts: each business signs in and keeps its own settings ---------- */
 // Cloud accounts: fill in the Supabase project URL and publishable key. Left empty, accounts live on this device only.
 const SUPABASE = { url: "https://buuxbgrvptrnrsqgneqs.supabase.co", key: "sb_publishable_hRDFYyDFhzaN5hNSflObVQ__N435-yG" };
+// The iPad app (ios/) shows this same page from inside the app and sets PORTAL_APP. Links sent by email must still open the website.
+const SITE = window.PORTAL_APP || !/^https?:$/.test(location.protocol) ? "https://orelamtanani.github.io/package-portal-app/" : location.origin + location.pathname.replace(/[^/]*$/, "");
 const SB_LIB = "supabase.js"; // @supabase/supabase-js 2.120.0, UMD build, kept beside the page so sign-in loads with the app
 const LS = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -2265,6 +2294,19 @@ async function pwHash(pw, salt) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
   return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode(salt), iterations: 150000, hash: "SHA-256" }, k, 256));
 }
+// A copy of the signed-in business's last saved portal and photos, kept on this device so it opens without internet. Signing out erases it.
+const Keep = {
+  db: null,
+  open() { return this.db = this.db || new Promise((ok, no) => { const q = indexedDB.open("package-portal", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  // a device that blocks storage still works, just not offline
+  async run(mode, fn) { try { const db = await this.open(); return await new Promise((ok, no) => { const t = db.transaction("kv", mode), q = fn(t.objectStore("kv")); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error); }); } catch (e) { return undefined; } },
+  get(k) { return this.run("readonly", s => s.get(k)); },
+  set(k, v) { return this.run("readwrite", s => s.put(v, k)); },
+  del(k) { return this.run("readwrite", s => s.delete(k)); },
+  keys() { return this.run("readonly", s => s.getAllKeys()); },
+  clear() { return this.run("readwrite", s => s.clear()); }
+};
+const noNet = e => !navigator.onLine || /failed to fetch|load failed|network|timed out/i.test((e && e.message) || "");
 // one store per mode, same shape: session, signIn, signUp, signOut, load, save, reset
 const Cloud = {
   sb: null,
@@ -2275,19 +2317,29 @@ const Cloud = {
     this.sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") Gate.show("newpw"); });
   },
   who: u => u ? { id: u.id, email: u.email, biz: String((u.user_metadata || {}).business_name || "").trim() } : null,
-  async session() { const { data } = await this.sb.auth.getSession(); const u = data.session && data.session.user; return this.who(u); },
+  async session() {
+    const { data, error } = await this.sb.auth.getSession();
+    if (error && error.name === "AuthRetryableFetchError") throw new Error("Network problem. Check the internet connection.");
+    return this.who(data.session && data.session.user);
+  },
   async signIn(email, pw) {
     const { data, error } = await this.sb.auth.signInWithPassword({ email, password: pw });
     if (error) throw new Error(/invalid/i.test(error.message) ? "Wrong email or password." : /confirm/i.test(error.message) ? "Please confirm your email first. We sent you a link." : error.message);
     return this.who(data.user);
   },
   async signUp(email, pw, biz) {
-    const { data, error } = await this.sb.auth.signUp({ email, password: pw, options: { data: { business_name: biz }, emailRedirectTo: location.origin + location.pathname } });
+    const { data, error } = await this.sb.auth.signUp({ email, password: pw, options: { data: { business_name: biz }, emailRedirectTo: SITE } });
     if (error) throw new Error(error.message);
     if (!data.session) return { confirm: true };
     return this.who(data.user);
   },
-  async signOut() { await this.sb.auth.signOut(); },
+  // without internet the service cannot be told, so at least forget the sign-in on this device
+  async signOut() { const { error } = await this.sb.auth.signOut(); if (error) LS.del("sb-" + new URL(SUPABASE.url).hostname.split(".")[0] + "-auth-token"); },
+  async deleteAccount(email, pw) {
+    await this.signIn(email, pw);
+    const { data, error } = await this.sb.functions.invoke("delete-account", { method: "POST" });
+    if (error || !data || !data.deleted) throw new Error("The account was not deleted. Check the internet connection and try again.");
+  },
   async load(u) {
     const { data, error } = await this.sb.from("portals").select("config").eq("user_id", u.id).maybeSingle();
     if (error) throw new Error(error.message);
@@ -2348,7 +2400,7 @@ const Cloud = {
     }
     return path;
   },
-  async reset(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw new Error(error.message); },
+  async reset(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: SITE }); if (error) throw new Error(error.message); },
   async newPassword(pw) { const { error } = await this.sb.auth.updateUser({ password: pw }); if (error) throw new Error(error.message); },
   where: "Your settings are saved to your account and open on any device you sign in from."
 };
@@ -2369,6 +2421,7 @@ const Local = {
     LS.set("pp-session", email); return { id: email, email };
   },
   async signOut() { LS.del("pp-session"); },
+  async deleteAccount(email, pw) { await this.signIn(email, pw); const all = LS.get("pp-accounts") || {}; delete all[email]; LS.set("pp-accounts", all); LS.del("pp-cfg:" + email); },
   async load(u) { return LS.get("pp-cfg:" + u.id); },
   async save(u, c) { if (!LS.set("pp-cfg:" + u.id, c)) throw new Error("storage is full or blocked"); },
   async putPhoto(u, blob) { return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); }); },
@@ -2385,12 +2438,38 @@ const Auth = {
   user: null, email: "", where: "", saving: false, saveErr: "", busy: false, again: false, t: 0,
   async start() {
     Gate.init();
+    const kept = this.store === Cloud ? await Keep.get("portal") : null;
+    if (kept && !navigator.onLine) return this.enterKept(kept);
     try {
-      await this.store.ready();
-      const u = await this.store.session();
-      if (u) await this.enter(u); else Gate.show("in");
-    } catch (e) { Gate.show("in"); Gate.msg(e.message, true); }
+      const u = await this.online(kept);
+      if (u) await this.enter(u); else { if (kept) Keep.clear(); Gate.show("in"); }
+    } catch (e) { if (kept && noNet(e)) return this.enterKept(kept); Gate.show("in"); Gate.msg(e.message, true); }
   },
+  // who is signed in. With a kept copy to fall back on, a dead connection is given 8 seconds.
+  online(kept) {
+    const ask = (async () => { await this.store.ready(); return this.store.session(); })();
+    return kept ? Promise.race([ask, new Promise((ok, no) => setTimeout(() => no(new Error("timed out")), 8000))]) : ask;
+  },
+  // no internet: show the last saved portal, for presenting only, until the connection is back
+  enterKept(k) {
+    this.user = k.user; this.email = k.user.email; this.where = this.store.where; this.offline = true;
+    cfg = Object.assign(clone(DEFAULTS), k.config); hasSaved = true;
+    Gate.hide(); st.view = "home"; renderPage(); offNote("Offline. Showing your last saved portal.");
+    this.retry = setInterval(() => this.back(), 20000);
+  },
+  async back() {
+    if (!this.offline || this.trying || !navigator.onLine) return;
+    this.trying = true;
+    try {
+      const was = this.user, u = await this.online(true), data = u && await this.store.load(u);
+      if (this.user !== was) return;
+      if (!u) { await this.signOut(); return; }
+      this.setOnline(); this.user = u; this.email = u.email;
+      if (data) { cfg = Object.assign(clone(DEFAULTS), data); this.keep(u, data); renderPage(); }
+    } catch (e) {} finally { this.trying = false; }
+  },
+  setOnline() { this.offline = false; clearInterval(this.retry); offNote(""); },
+  keep(u, c) { if (this.store === Cloud) Keep.set("portal", { user: u, config: c }).then(() => { if (this.user === u) Photos.keep(c); }); },
   async enter(u, biz) {
     let data = await this.store.load(u), fresh = false;
     // a new account starts empty and carries the name given at sign-up
@@ -2398,12 +2477,12 @@ const Auth = {
     this.user = u; this.email = u.email; this.where = this.store.where;
     cfg = Object.assign(clone(DEFAULTS), data);
     hasSaved = true;
-    if (fresh) this.queueSave(0);
+    if (fresh) this.queueSave(0); else this.keep(u, data);
     LS.set("pp-last", { name: cfg.name && cfg.name !== DEFAULTS.name ? cfg.name : "" });
     Gate.hide(); st.view = location.hash === "#local-offer" ? "offer" : "home"; renderPage();
   },
   queueSave(ms = 700) {
-    if (!this.user) return;
+    if (!this.user || this.offline) return;
     this.saving = true; showSaveState();
     clearTimeout(this.t); this.t = setTimeout(() => this.flush(), ms);
   },
@@ -2412,20 +2491,23 @@ const Auth = {
     if (!this.user || !this.saving) return;
     if (this.busy) { this.again = true; return; }
     this.busy = true; const u = this.user, snap = clone(cfg);
-    try { await this.store.save(u, snap); this.saveErr = ""; await Photos.sweep(snap); LS.set("pp-last", { name: snap.name !== DEFAULTS.name ? snap.name : "" }); }
+    try { await this.store.save(u, snap); this.saveErr = ""; if (this.user === u) this.keep(u, snap); await Photos.sweep(snap); LS.set("pp-last", { name: snap.name !== DEFAULTS.name ? snap.name : "" }); }
     catch (e) { this.saveErr = e.message || "connection problem"; }
     this.busy = false;
     if (this.again) { this.again = false; this.flush(); return; }
     this.saving = false; showSaveState();
   },
-  async signOut() {
-    await this.flush();
-    try { await this.store.signOut(); } catch (e) {}
-    this.user = null; this.email = ""; Photos.clear(); resState.clear(); [...vidState.keys()].forEach(vidStop); vidState.clear(); vidLinks.clear(); st.res = st.vid = 0; cfg = clone(DEFAULTS); hasSaved = false;
+  async signOut(deleted) {
+    if (deleted) { clearTimeout(this.t); this.saving = this.again = false; } else await this.flush();
+    try { await this.store.ready(); await this.store.signOut(); } catch (e) {}
+    this.setOnline(); this.saveErr = "";
+    this.user = null; await Keep.clear(); this.email = ""; Photos.clear(); resState.clear(); [...vidState.keys()].forEach(vidStop); vidState.clear(); vidLinks.clear(); st.res = st.vid = 0; cfg = clone(DEFAULTS); hasSaved = false;
     $("#app").innerHTML = ""; $("#nav").innerHTML = "";
     Gate.show("in");
   }
 };
+const offNote = t => { const n = $("#offnote"); n.textContent = t; n.hidden = !t; };
+addEventListener("online", () => { if (Auth.offline) Auth.back(); else if (Auth.saveErr) Auth.queueSave(0); });
 addEventListener("pagehide", () => Auth.flush());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Auth.flush(); });
 
@@ -2436,6 +2518,7 @@ const Gate = {
     $("#g-form").addEventListener("submit", e => { e.preventDefault(); this.submit(); });
     document.querySelectorAll("[data-gmode]").forEach(b => b.addEventListener("click", () => this.show(b.dataset.gmode)));
     $("#g-forgot").addEventListener("click", () => this.forgot());
+    $("#g-priv").href = SITE + "privacy.html";
     $("#g-note").textContent = Auth.store === Local ? "Accounts on this version are kept on this device." : "";
   },
   show(mode) {
@@ -2503,7 +2586,7 @@ Auth.start();
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var KEY = 'pp_install_tip_closed', closed = false;
   try { closed = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  if (standalone || closed) return;
+  if (window.PORTAL_APP || standalone || closed) return;
   var tip = document.getElementById('pwa-tip'), how = document.getElementById('pwa-how'), go = document.getElementById('pwa-go'), deferred = null;
   function show(text, withButton){ how.textContent = text; go.hidden = !withButton; tip.classList.add('on'); }
   document.getElementById('pwa-x').addEventListener('click', function(){ tip.classList.remove('on'); try { localStorage.setItem(KEY, '1'); } catch (e) {} });

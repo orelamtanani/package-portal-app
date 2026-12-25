@@ -27,6 +27,13 @@ NOTES
   the file size limit in the Supabase project's Storage settings.
 - A new account starts with an empty portal and can begin from scratch or load
   the sample content. Each section has an on/off switch in Portal settings.
+- The last saved portal and its photos are kept on the device, so a signed-in
+  business can present without internet. Changing settings, and videos, need
+  internet. Signing out erases the copy.
+- Portal settings > Account > Delete account needs the Supabase edge function
+  in supabase/functions/delete-account to be deployed.
+- iPad app: open ios/PackagePortal.xcodeproj in Xcode 26 or later. It holds this
+  same page, so each App Store version carries the files as they were when built.
 - To update the app, replace the files on the host. Devices pick up the
   new version the next time they open the app while online (shown from the
   open after that).
