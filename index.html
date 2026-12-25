@@ -1074,6 +1074,11 @@ html{scroll-snap-type:none}
 #ed .rtile img:not([src]){display:none}
 #ed .rtile.has span{position:absolute;bottom:10px;background:var(--dark);color:var(--on-dark);border-radius:999px;padding:7px 14px;font-size:13px}
 #ed .rup:focus-within .rtile{outline:2px solid var(--accent);outline-offset:2px}
+#ed .rtile.one{aspect-ratio:3/2}
+#ed .rtile.one img{object-fit:contain}
+#ed .rmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:999px;padding:4px}
+#ed .rmode button{border:0;background:none;border-radius:999px;min-height:44px;font-size:15px;color:var(--muted)}
+#ed .rmode button[aria-pressed="true"]{background:var(--dark);color:var(--on-dark)}
 #ed .rerr{font-size:13px;color:var(--warn);text-align:center}
 </style>
 </head>
@@ -1543,7 +1548,10 @@ const Photos = {
   },
   clear() { this.urls.forEach(u => URL.revokeObjectURL(u)); this.urls.clear(); this.wait.clear(); this.trash = []; }
 };
-const resPairs = () => arr("results").filter(x => x.before && x.after);
+// a result is two photos, or one photo that already holds both the before and the after
+const resOne = x => x.mode === "one";
+const resFiles = x => [x.before, x.after, x.photo];
+const resPairs = () => arr("results").filter(x => resOne(x) ? x.photo : x.before && x.after);
 const resImg = (path, alt) => `<img data-res="${esc(path)}" ${Photos.urls.has(path) ? `src="${esc(Photos.urls.get(path))}"` : ""} alt="${esc(alt)}">`;
 function resSection() {
   const L = resPairs(), many = L.length > 1, arrow = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -1551,7 +1559,8 @@ function resSection() {
     <div class="rstage"><span class="ded-blob b1"></span><span class="ded-blob b2"></span>
       <div class="rtrack" id="rtrack">${L.map(x => { const t = String(x.title || "").trim(), n = String(x.note || "").trim(),
         ar = Math.min(1.34, Math.max(.7, ((num(x.beforeR) || .8) + (num(x.afterR) || .8)) / 2)); // both photos share one frame shape
-        return `<figure class="rs" style="--ar:${ar.toFixed(3)}"><div class="rpair"><div class="rph">${resImg(x.before, (t + " before").trim())}<span class="rtag">Before</span></div><div class="rph">${resImg(x.after, (t + " after").trim())}<span class="rtag af">After</span></div></div>
+        // one photo keeps its own shape, so neither half is cropped
+        return `<figure class="rs" style="--ar:${resOne(x) ? num(x.photoR) || 1.5 : ar.toFixed(3)}">${resOne(x) ? `<div class="rpair"><div class="rph">${resImg(x.photo, (t + " before and after").trim())}</div></div>` : `<div class="rpair"><div class="rph">${resImg(x.before, (t + " before").trim())}<span class="rtag">Before</span></div><div class="rph">${resImg(x.after, (t + " after").trim())}<span class="rtag af">After</span></div></div>`}
         ${t || n ? `<figcaption>${t ? `<h3>${esc(t)}</h3>` : ""}${n ? `<p>${esc(n)}</p>` : ""}</figcaption>` : ""}</figure>`; }).join("")}</div>
       ${many ? `<button type="button" class="rarr pv" data-act="res" data-v="-1" aria-label="Previous result">${arrow("M15 5l-7 7 7 7")}</button><button type="button" class="rarr nx" data-act="res" data-v="1" aria-label="Next result">${arrow("M9 5l7 7-7 7")}</button>
       <div class="rdots">${L.map((x, i) => `<button type="button" data-act="resto" data-i="${i}" aria-label="Result ${i + 1} of ${L.length}"></button>`).join("")}</div>` : ""}</div></div></section>`;
@@ -1595,7 +1604,7 @@ async function resUpload(x, side, file) {
   const u = Auth.user;
   resNote(x, side, "up");
   try {
-    const { blob, ratio } = await shrink(file, 1600, 0.88), path = await Auth.store.putPhoto(u, blob);
+    const { blob, ratio } = await shrink(file, side === "photo" ? 2400 : 1600, 0.88), path = await Auth.store.putPhoto(u, blob);
     // signed out, or the result was deleted, while the photo was on its way
     if (Auth.user !== u || !arr("results").includes(x)) { resState.delete(x); if (Auth.user === u) Auth.store.dropPhotos([path]).catch(() => {}); return; }
     Photos.urls.set(path, URL.createObjectURL(blob)); Photos.drop(x[side]);
@@ -1819,7 +1828,7 @@ const price = v => num(v) ? money2(num(v)) : "";
 // one large tile per photo: tap it to choose or replace the picture
 function rTile(x, i, side, label) {
   const s = (resState.get(x) || {})[side], up = s === "up", id = `e-res-${i}-${side}`, has = x[side];
-  return `<div class="rup"><span class="fl">${label}</span><label class="rtile ${has ? "has" : ""}" for="${id}">${has ? resImg(has, label) : ""}<span aria-live="polite">${up ? "Uploading..." : has ? "Change photo" : "+ Upload photo"}</span></label><input id="${id}" class="vh" type="file" accept="image/*" data-res-i="${i}" data-side="${side}" aria-label="${label} photo" ${up ? "disabled" : ""}>
+  return `<div class="rup"><span class="fl">${label}</span><label class="rtile ${side === "photo" ? "one" : ""} ${has ? "has" : ""}" for="${id}">${has ? resImg(has, label) : ""}<span aria-live="polite">${up ? "Uploading..." : has ? "Change photo" : "+ Upload photo"}</span></label><input id="${id}" class="vh" type="file" accept="image/*" data-res-i="${i}" data-side="${side}" aria-label="${label} photo${side === "photo" ? ", in one picture" : ""}" ${up ? "disabled" : ""}>
     ${s && !up ? `<p class="rerr" role="alert">${esc(s)}</p>` : ""}${has && !up ? `<button type="button" class="mini" data-act="rmres" data-i="${i}" data-v="${side}">Remove</button>` : ""}</div>`;
 }
 function edList(key) {
@@ -1827,8 +1836,9 @@ function edList(key) {
   if (key === "treatments") return L.map((t, i) => card(key, i, tname(t.name), price(t.price), tphoto(t),
     fld("Name", `treatments.${i}.name`, "", t.name) + `<div class="row2">${catPick("Category", `treatments.${i}.category`, t.category)}${fld("Price per session", `treatments.${i}.price`, "money", t.price)}</div>` +
     fld("Short description", `treatments.${i}.desc`, "area", t.desc) + photo("Photo", `treatments.${i}.photo`, tphoto(t)), catQuick(`treatments.${i}.category`, t.category, t.name))).join("") + addBtn(key);
-  if (key === "results") return L.map((x, i) => card(key, i, x.title || "Result " + (i + 1), x.before && x.after ? x.note : x.before ? "Add the after photo to show it" : x.after ? "Add the before photo to show it" : "Add both photos to show it", x.after || x.before,
-    `<div class="rduo">${rTile(x, i, "before", "Before")}${rTile(x, i, "after", "After")}</div>` + fld("Title", `results.${i}.title`, "", x.title, "e.g. Microneedling") + fld("Short line", `results.${i}.note`, "", x.note, "e.g. After 6 sessions"))).join("") + addBtn(key);
+  if (key === "results") return L.map((x, i) => card(key, i, x.title || "Result " + (i + 1), resOne(x) ? (x.photo ? x.note : "Add the photo to show it") : x.before && x.after ? x.note : x.before ? "Add the after photo to show it" : x.after ? "Add the before photo to show it" : "Add both photos to show it", resOne(x) ? x.photo : x.after || x.before,
+    `<div class="rmode" role="group" aria-label="How the photos come">${[["two", "Two photos"], ["one", "One photo with both"]].map(m => `<button type="button" data-act="resmode" data-i="${i}" data-v="${m[0]}" aria-pressed="${resOne(x) === (m[0] === "one")}">${m[1]}</button>`).join("")}</div>` +
+    (resOne(x) ? rTile(x, i, "photo", "Before and after") : `<div class="rduo">${rTile(x, i, "before", "Before")}${rTile(x, i, "after", "After")}</div>`) + fld("Title", `results.${i}.title`, "", x.title, "e.g. Microneedling") + fld("Short line", `results.${i}.note`, "", x.note, "e.g. After 6 sessions"))).join("") + addBtn(key);
   if (key === "packages") return L.map((p, i) => card(key, i, p.name, [p.category, price(p.price)].filter(Boolean).join(" · "), "",
     `<div class="row2">${fld("Package name", `packages.${i}.name`, "", p.name)}${catPick("Category", `packages.${i}.category`, p.category)}</div>` +
     `<div class="row2">${fld("Total price", `packages.${i}.price`, "money", p.price)}${fld("Line above the name", `packages.${i}.hint`, "", p.hint || "", "e.g. The perfect start")}</div>` +
@@ -1922,13 +1932,14 @@ document.addEventListener("click", e => {
   else if (act === "signout") { const d = $("#ed"); if (d.open) d.close(); Auth.signOut(); }
   else if (act === "tab") { st.tab = i; st.resetArmed = false; renderEditor(); }
   else if (act === "add") { cfg[a.dataset.list] = arr(a.dataset.list); cfg[a.dataset.list].push(clone(LISTS[a.dataset.list].blank)); changed(true); }
-  else if (act === "del") { const x = cfg[a.dataset.list].splice(i, 1)[0]; if (a.dataset.list === "results") Photos.drop(x.before, x.after); changed(true); }
+  else if (act === "del") { const x = cfg[a.dataset.list].splice(i, 1)[0]; if (a.dataset.list === "results") Photos.drop(...resFiles(x)); changed(true); }
+  else if (act === "resmode") { cfg.results[i].mode = v; changed(true); }
   else if (act === "rmres") { const x = cfg.results[i]; Photos.drop(x[v]); x[v] = ""; changed(true); }
   else if (act === "up") { const l = cfg[a.dataset.list]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; changed(true); }
   else if (act === "nophoto") { cfg.heroImage = ""; changed(true); }
   else if (act === "nodev") { cfg.device.photo = ""; changed(true); }
   else if (act === "nopp") { cfg[a.dataset.list][i].photo = ""; changed(true); }
-  else if (act === "reset") { if (!st.resetArmed) { st.resetArmed = true; a.textContent = "Click again to erase your settings"; } else { st.resetArmed = false; arr("results").forEach(x => Photos.drop(x.before, x.after)); cfg = clone(DEFAULTS); changed(true); $("#jsonmsg").textContent = "Sample content restored."; } }
+  else if (act === "reset") { if (!st.resetArmed) { st.resetArmed = true; a.textContent = "Click again to erase your settings"; } else { st.resetArmed = false; arr("results").forEach(x => Photos.drop(...resFiles(x))); cfg = clone(DEFAULTS); changed(true); $("#jsonmsg").textContent = "Sample content restored."; } }
 });
 function changed(reEdit) { save(); renderPage(); if (reEdit) renderEditor(); }
 
