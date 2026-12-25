@@ -1066,6 +1066,39 @@ html{scroll-snap-type:none}
 @media (min-width:700px) and (max-width:900px){#nav button{padding-left:12px;padding-right:12px}}
 @media (max-width:699px){.rstage{border-radius:32px;padding:14px 0}.rs{padding:0 12px}.rpair{gap:8px}.rph{border-radius:20px}.rarr{display:none}.rtag{font-size:11px;padding:6px 12px;bottom:10px}.rs h3{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.rph img,.rarr,.rdots button::before{transition:none}}
+/* technology videos: one large player, the others as a row of stills */
+.vstage{position:relative;overflow:hidden;isolation:isolate;background:var(--dark);color:var(--on-dark);border-radius:44px;padding:24px 24px 22px;display:grid;justify-items:center;gap:14px;--vh:clamp(220px,calc(100vh - var(--hh,70px) - 218px),660px)}
+.vstage.many{--vh:clamp(220px,calc(100vh - var(--hh,70px) - 322px),640px)}
+.vstage .orb{animation:none;opacity:.32}
+.vframe{position:relative;width:min(100%,calc(var(--vh)*16/9));aspect-ratio:16/9;border-radius:28px;overflow:hidden;isolation:isolate;background:#1B1815;box-shadow:0 0 0 1.5px rgba(210,168,104,.7),0 30px 60px -30px rgba(0,0,0,.9)}
+.vframe img:not([src]){visibility:hidden}
+.vbg{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(26px) brightness(.55);z-index:-1}
+.vframe video,.vpost{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.vframe video{opacity:0}
+.vframe.on video{opacity:1}
+.vframe.on .vpost,.vframe.on .vplay{display:none}
+.vplay{position:absolute;inset:0;width:100%;height:100%;border:0;background:linear-gradient(180deg,rgba(27,24,21,0) 50%,rgba(27,24,21,.35));display:grid;place-items:center}
+.vplay span{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 24%,#FFF6E2 0%,#E3BE86 45%,#A8763A 100%);color:#3A2814;box-shadow:0 0 0 1.5px rgba(255,240,214,.9),0 0 0 9px rgba(217,185,155,.25),0 18px 40px -8px rgba(0,0,0,.7);transition:transform .2s}
+.vplay:hover span{transform:scale(1.06)}
+.vplay svg{margin-left:5px}
+.verr{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:15px;padding:0 20px;text-shadow:0 1px 4px #000}
+.verr:empty{display:none}
+.vcap{text-align:center;display:grid;gap:2px;min-height:30px}
+.vcap h3{font-size:24px;font-weight:400}
+.vcap p{font-size:16px;font-weight:300;color:var(--dark-muted)}
+.vthumbs{display:flex;gap:12px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px}
+.vthumbs::-webkit-scrollbar{display:none}
+.vth{position:relative;flex:none;width:148px;aspect-ratio:16/9;border:0;border-radius:16px;overflow:hidden;padding:0;background:#3A342E;color:#fff}
+.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vth img:not([src]){visibility:hidden}
+.vth span{position:absolute;left:0;right:0;bottom:0;padding:20px 8px 6px;font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(0deg,rgba(27,24,21,.9),rgba(27,24,21,0))}
+.vth[aria-pressed="true"]{box-shadow:0 0 0 2.5px #D2A868}
+@media (max-width:699px){.vstage{padding:12px 12px 18px;border-radius:32px}.vframe{border-radius:22px}.vplay span{width:68px;height:68px}.vcap h3{font-size:20px}.vth{width:120px}}
+@media (min-width:700px) and (max-width:900px){#nav .nav-set span{display:none}}
+@media (prefers-reduced-motion:reduce){.vplay span{transition:none}}
+#ed .rtile.vid{aspect-ratio:16/9}
+#ed .vbar{width:100%;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+#ed .vbar i{display:block;height:100%;background:var(--good);transition:width .2s}
 #ed .rduo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #ed .rup{display:grid;gap:7px;align-content:start;justify-items:center}
 #ed .rtile{position:relative;width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--bg);border:1.5px dashed var(--line);display:grid;place-items:center;text-align:center;padding:12px;font-size:15px;font-weight:500;color:var(--accent);cursor:pointer}
@@ -1189,6 +1222,7 @@ const DEFAULTS = {
     { name: "Lymphatic Drainage Massage", price: 329, category: "Body", desc: "Light, rhythmic massage that helps reduce puffiness and leaves the body feeling lighter." }
   ],
   results: [],
+  videos: [],
   packagesIntro: "Programs built for lasting results, with home care included",
   packagesNote: "Not sure which one fits? We will help you choose at your consultation.",
   durations: [6, 12, 24],
@@ -1358,7 +1392,7 @@ let cfg = load();
   cfg._done1 = true;
   try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
 })();
-const st = { res: 0, tCat: 0, pCat: 0, dur: null, disc: "", amt: null, term: null, apr: null, offer: 0, zip: "", zipState: "idle", city: "", view: "home", tab: 0, resetArmed: false };
+const st = { res: 0, vid: 0, tCat: 0, pCat: 0, dur: null, disc: "", amt: null, term: null, apr: null, offer: 0, zip: "", zipState: "idle", city: "", view: "home", tab: 0, resetArmed: false };
 
 const money = n => esc(cfg.currency) + Math.round(n).toLocaleString("en-US");
 const money2 = n => esc(cfg.currency) + (Number.isInteger(n) ? n.toLocaleString("en-US") : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -1395,9 +1429,9 @@ function renderPage() {
   b.innerHTML = isSample ? '<div class="wrap"><span>These are sample packages and prices. Open Portal settings to add your own.</span><button data-act="edit">Portal settings</button></div>' : "";
 
   const dv = cfg.device || {};
-  const has = { device: dv.show !== false && !!dv.name, treatments: arr("treatments").length, packages: arr("packages").length, products: arr("products").length, results: resPairs().length, terms: arr("terms").length };
+  const has = { device: dv.show !== false && !!dv.name, treatments: arr("treatments").length, packages: arr("packages").length, products: arr("products").length, results: resPairs().length, videos: vidList().length, terms: arr("terms").length };
   has.local = offers().length && (cfg.anyZip || Object.keys(zipMap()).length);
-  const nav = [["packages", "Packages", has.packages], ["device", "Device", has.device], ["treatments", "Treatments", has.treatments], ["results", "Results", has.results], ["products", "Products", has.products], ["offer", "Local offer", has.local]];
+  const nav = [["packages", "Packages", has.packages], ["device", "Device", has.device], ["videos", "Videos", has.videos], ["treatments", "Treatments", has.treatments], ["results", "Results", has.results], ["products", "Products", has.products], ["offer", "Local offer", has.local]];
   if (st.view === "offer" && !has.local) st.view = "home";
   $("#nav").innerHTML = nav.filter(n => n[2]).map(n => n[0] === "offer" ? `<button class="nav-offer" data-act="offer" aria-pressed="${st.view === "offer"}">${n[1]}</button>` : `<button data-go="${n[0]}" data-sec="${n[0]}" aria-pressed="false">${n[1]}</button>`).join("") +
     '<button class="nav-set" data-act="edit" aria-label="Portal settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>Portal settings</span></button><button class="nav-out" data-act="signout">Sign out</button>';
@@ -1442,6 +1476,8 @@ function renderPage() {
     </div></div></section>`;
   }
 
+  if (st.view === "home" && has.videos) h += vidSection();
+
   if (st.view === "home" && has.treatments) h += `<section id="treatments" class="sec"><div class="wrap">
     <div class="shead"><div class="shead-l"><h2 class="h">Treatments</h2><div class="controls"><div class="catbar" id="tcats" role="group" aria-label="Treatment categories"></div></div></div></div>
     <div class="tstage">${ph ? `<img class="tbg" src="${MOOD[4][0]}" alt="">` : ""}<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><p class="tnote" id="tnote"></p><div class="tlist" id="tgrid"></div></div></div></section>`;
@@ -1461,7 +1497,7 @@ function renderPage() {
   if (st.view === "home" && has.treatments) renderTreatments();
   if (st.view === "home" && has.packages) renderPackages();
   if (st.view === "offer") renderOffer();
-  fit(); watchSecs(); spy(); resMount();
+  fit(); watchSecs(); spy(); resMount(); vidShow();
 }
 function fit() {
   const top = $("#top"), app = $("#app"); if (!top || !app) return;
@@ -1510,7 +1546,7 @@ addEventListener("resize", () => {
 });
 addEventListener("orientationchange", () => setTimeout(() => { fitW = innerWidth; fitH = innerHeight; fit(); }, 350));
 // animations run only in the section on screen
-const secWatch = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("away", !e.isIntersecting)), { rootMargin: "120px 0px" }) : null;
+const secWatch = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("away", !e.isIntersecting); if (!e.isIntersecting && e.target.id === "videos") vidPause(); }), { rootMargin: "120px 0px" }) : null;
 function watchSecs() { if (!secWatch) return; secWatch.disconnect(); document.querySelectorAll("#app > .sec").forEach(x => secWatch.observe(x)); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
@@ -1589,7 +1625,7 @@ const Photos = {
   drop(...paths) { this.trash.push(...paths.filter(Boolean)); },
   // files go only after the settings that stopped using them are saved
   async sweep(saved) {
-    const used = JSON.stringify(saved.results || []), gone = this.trash.filter(p => !used.includes(p));
+    const used = JSON.stringify([saved.results, saved.videos]), gone = this.trash.filter(p => !used.includes(p));
     if (!gone.length) return;
     try { await Auth.store.dropPhotos(gone); this.trash = this.trash.filter(p => !gone.includes(p)); } catch (e) {}
     gone.forEach(p => { const u = this.urls.get(p); if (u) URL.revokeObjectURL(u); this.urls.delete(p); });
@@ -1601,6 +1637,85 @@ const resOne = x => x.mode === "one";
 const resFiles = x => [x.before, x.after, x.photo];
 const resPairs = () => arr("results").filter(x => resOne(x) ? x.photo : x.before && x.after);
 const resImg = (path, alt) => `<img data-res="${esc(path)}" ${Photos.urls.has(path) ? `src="${esc(Photos.urls.get(path))}"` : ""} alt="${esc(alt)}">`;
+/* ---------- technology videos ---------- */
+// The files sit in a private bucket, one folder per account, and play from links that only this session gets and that expire.
+const vidList = () => arr("videos").filter(v => v.video);
+const vidLinks = new Map(); // path -> { url, until }
+async function vidLink(path, fresh) {
+  const k = vidLinks.get(path);
+  if (!fresh && k && k.until > Date.now() + 36e5) return k.url;
+  const u = Auth.user, url = await Auth.store.videoUrl(path, 12 * 3600);
+  if (Auth.user !== u) throw new Error("signed out");
+  vidLinks.set(path, { url, until: Date.now() + 12 * 36e5 }); return url;
+}
+const PLAY = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.500v15c0 .8.9 1.300 1.600.9l12-7.500c.6-.4.6-1.400 0-1.800l-12-7.500C7.900 3.200 7 3.700 7 4.500z"/></svg>`;
+function vidSection() {
+  const L = vidList();
+  return `<section id="videos" class="sec"><div class="wrap"><div class="shead"><div class="shead-l"><h2 class="h">Our technology</h2></div></div>
+    <div class="vstage ${L.length > 1 ? "many" : ""}"><span class="orb o1"></span><span class="orb o2"></span><div class="vframe" id="vframe"></div><div class="vcap" id="vcap"></div>
+    ${L.length > 1 ? `<div class="vthumbs" role="group" aria-label="Videos">${L.map((v, i) => `<button type="button" class="vth" data-act="vsel" data-i="${i}" aria-label="${esc(v.title || "Video " + (i + 1))}">${v.poster ? resImg(v.poster, "") : ""}<span>${esc(v.title || "Video " + (i + 1))}</span></button>`).join("")}</div>` : ""}</div></div></section>`;
+}
+function vidPause() {
+  const v = $("#vid");
+  if (v && !v.paused && !document.fullscreenElement && !v.webkitDisplayingFullscreen && !document.pictureInPictureElement) v.pause();
+}
+// put the chosen video in the player. The link is fetched ahead of the tap, because iPad starts sound only straight from a tap.
+function vidShow(play) {
+  const f = $("#vframe"); if (!f) return;
+  const L = vidList(); st.vid = Math.max(0, Math.min(L.length - 1, st.vid));
+  const x = L[st.vid], still = c => x.poster ? resImg(x.poster, "").replace("<img", `<img class="${c}"`) : "";
+  f.classList.remove("on");
+  f.innerHTML = `${still("vbg")}<video id="vid" playsinline controls preload="metadata" aria-label="${esc(x.title || "Video")}"></video>${still("vpost")}<button type="button" class="vplay" data-act="vplay" aria-label="Play ${esc(x.title || "video")}"><span>${PLAY(34)}</span></button><p class="verr" role="alert"></p>`;
+  $("#vcap").innerHTML = (x.title ? `<h3>${esc(x.title)}</h3>` : "") + (x.note ? `<p>${esc(x.note)}</p>` : "");
+  document.querySelectorAll(".vth").forEach((b, i) => b.setAttribute("aria-pressed", i === st.vid));
+  Photos.show($("#videos"));
+  const v = $("#vid"); let tries = 0;
+  const set = fresh => vidLink(x.video, fresh).then(url => { if (!v.isConnected) return; v.src = url; if (f.classList.contains("on")) v.play().catch(() => {}); },
+    () => { if (v.isConnected) { f.classList.remove("on"); f.querySelector(".verr").textContent = "The video could not load. Check the internet connection."; } });
+  v.addEventListener("error", () => { if (!v.isConnected) return; if (!tries++) set(true); else { f.classList.remove("on"); f.querySelector(".verr").textContent = "This video could not be played on this device."; } });
+  v.addEventListener("ended", () => { if (!document.fullscreenElement && !v.webkitDisplayingFullscreen) f.classList.remove("on"); });
+  if (play) f.classList.add("on");
+  const k = vidLinks.get(x.video);
+  if (play && k && k.until > Date.now() + 36e5) { v.src = k.url; v.play().catch(() => {}); } else set();
+  if (!play) L.forEach(y => { if (y !== x) vidLink(y.video).catch(() => {}); });
+}
+function vidPlay() { const v = $("#vid"), f = $("#vframe"); f.querySelector(".verr").textContent = ""; f.classList.add("on"); if (v.src && !v.error) v.play().catch(() => {}); else vidShow(true); }
+// a still from the video, for the player and the list
+async function vidStill(file) {
+  const v = document.createElement("video"), src = URL.createObjectURL(file);
+  const on = (ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error("slow")), ms); v.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); v.addEventListener("error", () => { clearTimeout(t); no(new Error("unreadable")); }, { once: true }); });
+  try {
+    v.muted = true; v.playsInline = true; v.preload = "auto"; const ready = on("loadeddata", 12000); v.src = src; v.load(); await ready;
+    const seek = on("seeked", 8000); v.currentTime = Math.min(1, (isFinite(v.duration) ? v.duration : 3) / 3); await seek;
+    const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement("canvas");
+    c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+    return await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
+  } catch (e) { return null; }
+  finally { v.removeAttribute("src"); v.load(); URL.revokeObjectURL(src); }
+}
+const vidState = new Map(); // item -> { pct, stop } while uploading, { err } after a failure
+const vidDraw = () => { if ($("#ed").open && TABS[st.tab] === "Videos") renderEditor(); };
+async function vidUpload(x, file) {
+  const u = Auth.user, stop = new AbortController(), live = () => Auth.user === u && arr("videos").includes(x) && !stop.signal.aborted;
+  if (file.size > 500 * 1048576) { vidState.set(x, { err: "This video is over 500 MB. Choose a shorter or smaller one." }); return vidDraw(); }
+  vidState.set(x, { pct: 0, stop }); vidDraw();
+  let lock = null; try { lock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  let path = "", poster = "";
+  try {
+    const still = await vidStill(file);
+    path = await Auth.store.putVideo(u, file, p => { const s = vidState.get(x); if (!s || s.stop !== stop) return; s.pct = p; const el = $(`#ed [data-vp="${arr("videos").indexOf(x)}"]`); if (el) { el.querySelector("b").textContent = p + "%"; el.querySelector("i").style.width = p + "%"; } }, stop.signal);
+    if (still && live()) poster = await Auth.store.putPhoto(u, still).catch(() => "");
+    if (!live()) throw new Error("stopped");
+    Photos.drop(x.video, x.poster); x.video = path; x.poster = poster;
+    vidState.delete(x); save(); renderPage();
+  } catch (e) {
+    if (Auth.user === u && (path || poster)) Auth.store.dropPhotos([path, poster].filter(Boolean)).catch(() => {});
+    if (live()) vidState.set(x, { err: "Not uploaded: " + (e.message || "connection problem") }); else vidState.delete(x);
+  }
+  if (lock) lock.release().catch(() => {});
+  if (Auth.user === u) vidDraw();
+}
+const vidStop = x => { const s = vidState.get(x); if (s && s.stop) s.stop.abort(); };
 function resSection() {
   const L = resPairs(), many = L.length > 1, arrow = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   return `<section id="results" class="sec"><div class="wrap"><div class="shead"><div class="shead-l"><h2 class="h">Before and after</h2></div></div>
@@ -1802,7 +1917,7 @@ function setView(v) {
 }
 
 /* ---------- editor: simple, tap-first settings ---------- */
-const TABS = ["Business", "Packages", "Treatments", "Results", "Products", "Device", "Local offer", "Account"];
+const TABS = ["Business", "Packages", "Treatments", "Results", "Videos", "Products", "Device", "Local offer", "Account"];
 const CURRENCIES = ["$", "€", "£", "₪", "C$", "A$"];
 const MONTHS = [1, 2, 3, 4, 6, 8, 9, 10, 12, 15, 18, 24, 30, 36, 48, 60];
 // program lengths: three dropdowns of set month values
@@ -1815,6 +1930,7 @@ const PALETTES = [["champagne", "Stone", "#7A4E2D", "#E9E4DC"], ["sage", "Sage",
 const LISTS = {
   treatments: { label: "treatment", blank: { name: "New treatment", price: 0, category: "", desc: "" } },
   results: { label: "result", blank: { title: "", note: "", before: "", after: "" } },
+  videos: { label: "video", blank: { title: "", note: "", video: "", poster: "" } },
   packages: { label: "package", blank: { name: "New package", category: "", hint: "", price: 0, desc: "", features: ["New benefit"] } },
   products: { label: "product", blank: { name: "New product", price: 0, desc: "", tag: "", details: "", benefits: [], photo: "" } },
   devService: { label: "step", blank: { title: "New step", desc: "" } },
@@ -1871,7 +1987,7 @@ function photo(label, path, src) {
 // collapsible card per item; one open at a time
 function card(key, i, title, sub, thumb, body, quick) {
   const open = st.open === key + "." + i, n = arr(key).length;
-  return `<div class="acc ${open ? "open" : ""}">${quick && !open ? '<div class="acc-r">' : ""}<button type="button" class="acc-h" data-act="open" data-v="${key}.${i}" aria-expanded="${open}">${thumb ? (key === "results" ? resImg(thumb, "") : `<img src="${esc(thumb)}" alt="">`) : ["treatments", "results", "products"].includes(key) ? `<span class="acc-ph" aria-hidden="true">${icon(title, i, 22)}</span>` : ""}<span class="acc-t"><b>${esc(title || LISTS[key].label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></button>${quick && !open ? quick + "</div>" : ""}
+  return `<div class="acc ${open ? "open" : ""}">${quick && !open ? '<div class="acc-r">' : ""}<button type="button" class="acc-h" data-act="open" data-v="${key}.${i}" aria-expanded="${open}">${thumb ? (key === "results" || key === "videos" ? resImg(thumb, "") : `<img src="${esc(thumb)}" alt="">`) : ["treatments", "results", "videos", "products"].includes(key) ? `<span class="acc-ph" aria-hidden="true">${icon(title, i, 22)}</span>` : ""}<span class="acc-t"><b>${esc(title || LISTS[key].label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="chev" aria-hidden="true"></span></button>${quick && !open ? quick + "</div>" : ""}
     ${open ? `<div class="acc-b">${body}<div class="acc-f"><button type="button" class="mini" data-act="up" data-list="${key}" data-i="${i}" ${i ? "" : "disabled"}>Move up</button><button type="button" class="mini" data-act="down" data-list="${key}" data-i="${i}" ${i < n - 1 ? "" : "disabled"}>Move down</button><button type="button" class="mini danger" data-act="del" data-list="${key}" data-i="${i}">Delete</button></div></div>` : ""}</div>`;
 }
 const addBtn = key => `<button type="button" class="addcard" data-act="add" data-list="${key}">+ Add ${LISTS[key].label}</button>`;
@@ -1882,6 +1998,12 @@ function rTile(x, i, side, label) {
   return `<div class="rup"><span class="fl">${label}</span><label class="rtile ${side === "photo" ? "one" : ""} ${has ? "has" : ""}" for="${id}">${has ? resImg(has, label) : ""}<span aria-live="polite">${up ? "Uploading..." : has ? "Change photo" : "+ Upload photo"}</span></label><input id="${id}" class="vh" type="file" accept="image/*" data-res-i="${i}" data-side="${side}" aria-label="${label} photo${side === "photo" ? ", in one picture" : ""}" ${up ? "disabled" : ""}>
     ${s && !up ? `<p class="rerr" role="alert">${esc(s)}</p>` : ""}${has && !up ? `<button type="button" class="mini" data-act="rmres" data-i="${i}" data-v="${side}">Remove</button>` : ""}</div>`;
 }
+function vTile(x, i) {
+  const s = vidState.get(x) || {}, id = `e-vid-${i}`;
+  if (s.stop) return `<div class="rup" data-vp="${i}"><span class="fl">Uploading <b>${s.pct}%</b></span><div class="vbar"><i style="width:${s.pct}%"></i></div><small class="hint">Keep the portal open until it finishes.</small><button type="button" class="mini" data-act="vstop" data-i="${i}">Cancel</button></div>`;
+  return `<div class="rup"><label class="rtile one vid ${x.video ? "has" : ""}" for="${id}">${x.poster ? resImg(x.poster, "Video still") : ""}<span>${x.video ? "Change video" : "+ Upload video"}</span></label><input id="${id}" class="vh" type="file" accept="video/*" data-vid="${i}" aria-label="Video file">
+    ${s.err ? `<p class="rerr" role="alert">${esc(s.err)}</p>` : ""}${x.video ? `<button type="button" class="mini" data-act="rmvid" data-i="${i}">Remove</button>` : ""}</div>`;
+}
 function edList(key) {
   const L = arr(key);
   if (key === "treatments") return L.map((t, i) => card(key, i, tname(t.name), price(t.price), tphoto(t),
@@ -1890,6 +2012,8 @@ function edList(key) {
   if (key === "results") return L.map((x, i) => card(key, i, x.title || "Result " + (i + 1), resOne(x) ? (x.photo ? x.note : "Add the photo to show it") : x.before && x.after ? x.note : x.before ? "Add the after photo to show it" : x.after ? "Add the before photo to show it" : "Add both photos to show it", resOne(x) ? x.photo : x.after || x.before,
     `<div class="rmode" role="group" aria-label="How the photos come">${[["two", "Two photos"], ["one", "One photo with both"]].map(m => `<button type="button" data-act="resmode" data-i="${i}" data-v="${m[0]}" aria-pressed="${resOne(x) === (m[0] === "one")}">${m[1]}</button>`).join("")}</div>` +
     (resOne(x) ? rTile(x, i, "photo", "Before and after") : `<div class="rduo">${rTile(x, i, "before", "Before")}${rTile(x, i, "after", "After")}</div>`) + fld("Title", `results.${i}.title`, "", x.title, "e.g. Microneedling") + fld("Short line", `results.${i}.note`, "", x.note, "e.g. After 6 sessions"))).join("") + addBtn(key);
+  if (key === "videos") return L.map((x, i) => card(key, i, x.title || "Video " + (i + 1), (vidState.get(x) || {}).stop ? "Uploading..." : x.video ? x.note : "Add the video to show it", x.poster,
+    vTile(x, i) + fld("Title", `videos.${i}.title`, "", x.title, "e.g. HIFU") + fld("Short line", `videos.${i}.note`, "", x.note, "e.g. How the technology works"))).join("") + addBtn(key);
   if (key === "packages") return L.map((p, i) => card(key, i, p.name, [p.category, price(p.price)].filter(Boolean).join(" · "), "",
     `<div class="row2">${fld("Package name", `packages.${i}.name`, "", p.name)}${catPick("Category", `packages.${i}.category`, p.category)}</div>` +
     `<div class="row2">${fld("Total price", `packages.${i}.price`, "money", p.price)}${fld("Line above the name", `packages.${i}.hint`, "", p.hint || "", "e.g. The perfect start")}</div>` +
@@ -1917,6 +2041,7 @@ function renderEditor() {
   if (t === "Packages") h = `<div class="grp">${durPick()}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
   if (t === "Treatments") h = `<div class="rmode" role="group" aria-label="Treatments settings">${[["", "Edit treatments"], ["1", "Sort into categories"]].map(m => `<button type="button" data-act="tsort" data-v="${m[0]}" aria-pressed="${!!st.sort === !!m[0]}">${m[1]}</button>`).join("")}</div>` + (st.sort ? catSort() : edList("treatments"));
   if (t === "Results") h = `<p class="small">Only your account can see these photos. Add photos of clients who agreed to be shown.</p>` + edList("results");
+  if (t === "Videos") h = `<p class="small">Show clients how your devices and technologies work. Only your account can see these videos.</p>` + edList("videos");
   if (t === "Products") h = edList("products");
   if (t === "Device") { const d = cfg.device || (cfg.device = clone(DEFAULTS.device));
     h = `<div class="grp">${sw("Show the device section", "device.show", d.show !== false)}</div>` + (d.show === false ? "" :
@@ -1930,9 +2055,9 @@ function renderEditor() {
         return `<div class="lrow"><select id="e-off-${i}-p" data-offer="${i}" data-part="p" aria-label="Discount ${i + 1}">${DISCOUNTS.concat(DISCOUNTS.includes(+m[1]) ? [] : [+m[1]]).map(n => `<option value="${n}" ${n === +m[1] ? "selected" : ""}>${n}% off</option>`).join("")}</select><input id="e-off-${i}-c" data-offer="${i}" data-part="c" value="${esc(m[2])}" placeholder="CODE" aria-label="Code ${i + 1}" autocapitalize="characters"><button type="button" class="x" data-act="rdel" data-path="localOffers" data-i="${i}" aria-label="Remove code">×</button></div>`; }).join("")}</div><button type="button" class="addln" data-act="radd" data-path="localOffers" data-v="10 LOCAL10">+ Add code</button></div></div>` +
       (cfg.anyZip ? "" : `<div class="grp">${rows("ZIP codes (ZIP, then area name)", "zips", cfg.zips)}</div>`); }
   if (t === "Account") h = `<div class="acct"><p>Signed in as <b>${esc(Auth.email || "")}</b></p><p class="small">${esc(Auth.where)}</p><div class="cta"><button class="btn btn-ink btn-sm" data-act="signout">Sign out</button></div></div>
-    <div class="grp"><span class="fl">Start over</span><p class="small">Replace everything with the sample packages, treatments and products. Your before and after photos are deleted.</p><div class="cta"><button class="btn btn-line btn-sm" data-act="reset">Reset to sample content</button></div><p class="small" id="jsonmsg" aria-live="polite"></p></div>`;
+    <div class="grp"><span class="fl">Start over</span><p class="small">Replace everything with the sample packages, treatments and products. Your before and after photos and your videos are deleted.</p><div class="cta"><button class="btn btn-line btn-sm" data-act="reset">Reset to sample content</button></div><p class="small" id="jsonmsg" aria-live="polite"></p></div>`;
   $("#ed-body").innerHTML = h;
-  if (t === "Results") Photos.show($("#ed-body"));
+  if (t === "Results" || t === "Videos") Photos.show($("#ed-body"));
   showSaveState();
 }
 document.addEventListener("click", e => {
@@ -1974,6 +2099,10 @@ document.addEventListener("click", e => {
   if (act === "tmore") { const r = a.closest(".tr"), on = r.classList.toggle("full"); a.textContent = on ? "Less" : "More"; a.setAttribute("aria-expanded", on); }
   else if (act === "res") resGo(st.res + +v, true);
   else if (act === "resto") resGo(i, true);
+  else if (act === "vplay") vidPlay();
+  else if (act === "vsel") { st.vid = i; vidShow(true); }
+  else if (act === "vstop") vidStop(cfg.videos[i]);
+  else if (act === "rmvid") { const x = cfg.videos[i]; Photos.drop(x.video, x.poster); x.video = x.poster = ""; changed(true); }
   else if (act === "tcat") { st.tCat = i; renderTreatments(); }
   else if (act === "pcat") { st.pCat = i; renderPackages(); }
   else if (act === "dur") { st.dur = +v; renderPackages(); }
@@ -1993,7 +2122,7 @@ document.addEventListener("click", e => {
   else if (act === "signout") { const d = $("#ed"); if (d.open) d.close(); Auth.signOut(); }
   else if (act === "tab") { st.tab = i; st.resetArmed = false; renderEditor(); }
   else if (act === "add") { cfg[a.dataset.list] = arr(a.dataset.list); cfg[a.dataset.list].push(clone(LISTS[a.dataset.list].blank)); changed(true); }
-  else if (act === "del") { const x = cfg[a.dataset.list].splice(i, 1)[0]; if (a.dataset.list === "results") Photos.drop(...resFiles(x)); changed(true); }
+  else if (act === "del") { const x = cfg[a.dataset.list].splice(i, 1)[0]; if (a.dataset.list === "results") Photos.drop(...resFiles(x)); if (a.dataset.list === "videos") { vidStop(x); Photos.drop(x.video, x.poster); } changed(true); }
   else if (act === "tsort") { st.sort = v; renderEditor(); }
   else if (act === "sortcat") { st.sortCat = v; renderEditor(); }
   else if (act === "catmark") { const t = cfg.treatments[i]; t.category = sameCat(t.category, v) ? "" : v; changed(true); const f = $(`#ed .ck[data-i="${i}"]`); if (f) f.focus({ preventScroll: true }); }
@@ -2003,7 +2132,7 @@ document.addEventListener("click", e => {
   else if (act === "nophoto") { cfg.heroImage = ""; changed(true); }
   else if (act === "nodev") { cfg.device.photo = ""; changed(true); }
   else if (act === "nopp") { cfg[a.dataset.list][i].photo = ""; changed(true); }
-  else if (act === "reset") { if (!st.resetArmed) { st.resetArmed = true; a.textContent = "Click again to erase your settings"; } else { st.resetArmed = false; arr("results").forEach(x => Photos.drop(...resFiles(x))); cfg = clone(DEFAULTS); changed(true); $("#jsonmsg").textContent = "Sample content restored."; } }
+  else if (act === "reset") { if (!st.resetArmed) { st.resetArmed = true; a.textContent = "Click again to erase your settings"; } else { st.resetArmed = false; arr("results").forEach(x => Photos.drop(...resFiles(x))); arr("videos").forEach(x => { vidStop(x); Photos.drop(x.video, x.poster); }); cfg = clone(DEFAULTS); changed(true); $("#jsonmsg").textContent = "Sample content restored."; } }
 });
 function changed(reEdit) { save(); renderPage(); if (reEdit) renderEditor(); }
 
@@ -2029,6 +2158,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id
 document.addEventListener("submit", e => e.preventDefault());
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.dataset.vid && t.files && t.files[0]) vidUpload(cfg.videos[+t.dataset.vid], t.files[0]);
   if (t.dataset.side && t.files && t.files[0]) resUpload(cfg.results[+t.dataset.resI], t.dataset.side, t.files[0]);
 });
 document.addEventListener("change", e => {
@@ -2124,7 +2254,50 @@ const Cloud = {
     return path;
   },
   async getPhoto(path) { const { data, error } = await this.sb.storage.from("results").download(path); if (error) throw new Error(error.message); return data; },
-  async dropPhotos(paths) { const { error } = await this.sb.storage.from("results").remove(paths); if (error) throw new Error(error.message); },
+  // stills and photos are .jpg in one bucket, videos are in the other
+  async dropPhotos(paths) {
+    const jpg = p => /\.jpg$/.test(p);
+    for (const [b, L] of [["results", paths.filter(jpg)], ["videos", paths.filter(p => !jpg(p))]]) if (L.length) { const { error } = await this.sb.storage.from(b).remove(L); if (error) throw new Error(error.message); }
+  },
+  async videoUrl(path, secs) { const { data, error } = await this.sb.storage.from("videos").createSignedUrl(path, secs); if (error) throw new Error(error.message); return data.signedUrl; },
+  // videos go up in 6 MB parts (the size Supabase requires, TUS protocol), so a dropped connection continues where it stopped
+  async putVideo(u, file, tick, signal) {
+    const EXT = { "video/mp4": "mp4", "video/quicktime": "mov", "video/x-m4v": "m4v", "video/webm": "webm" }, byName = (/\.(mp4|mov|m4v|webm)$/i.exec(file.name) || [])[1];
+    const type = EXT[file.type] ? file.type : Object.keys(EXT).find(k => EXT[k] === String(byName).toLowerCase());
+    if (!type) throw new Error("Use an MP4 or MOV video.");
+    const path = `${u.id}/${crypto.randomUUID()}.${EXT[type]}`, base = SUPABASE.url.replace(".supabase.co", ".storage.supabase.co") + "/storage/v1/upload/resumable";
+    const meta = Object.entries({ bucketName: "videos", objectName: path, contentType: type, cacheControl: "3600" }).map(([k, v]) => k + " " + btoa(v)).join(",");
+    const send = async (method, url, headers, body) => {
+      const { data } = await this.sb.auth.getSession(), x = new XMLHttpRequest(), quit = () => x.abort();
+      if (signal.aborted) throw new Error("stopped");
+      if (!data.session) throw new Error("Sign in again.");
+      signal.addEventListener("abort", quit);
+      return new Promise(ok => {
+        x.open(method, url);
+        Object.entries({ authorization: "Bearer " + data.session.access_token, apikey: SUPABASE.key, "Tus-Resumable": "1.0.0", ...headers }).forEach(([k, v]) => x.setRequestHeader(k, v));
+        if (body) x.upload.onprogress = e => tick(Math.min(99, Math.floor((at + e.loaded) / file.size * 100)));
+        x.onloadend = () => { signal.removeEventListener("abort", quit); ok(x); };
+        x.send(body || null);
+      });
+    };
+    const refuse = x => { throw new Error(x.status === 413 ? "The video is larger than the storage allows. Choose a shorter one, or raise the file size limit in Supabase." : x.status === 401 || x.status === 403 ? "Sign in again and retry." : "the storage refused the file (" + x.status + ")."); };
+    let at = 0, url = "", miss = 0;
+    while (at < file.size || !url) {
+      const x = url ? await send("PATCH", url, { "Upload-Offset": at, "Content-Type": "application/offset+octet-stream" }, file.slice(at, at + 6 * 1048576))
+        : await send("POST", base, { "Upload-Length": file.size, "Upload-Metadata": meta });
+      if (signal.aborted) { if (url) fetch(url, { method: "DELETE", headers: { authorization: "Bearer " + ((await this.sb.auth.getSession()).data.session || {}).access_token, "Tus-Resumable": "1.0.0" } }).catch(() => {}); throw new Error("stopped"); }
+      if (x.status === 201 && !url) { url = new URL(x.getResponseHeader("Location"), base).href; miss = 0; }
+      else if (x.status === 204 && url) { at = +x.getResponseHeader("Upload-Offset"); miss = 0; tick(Math.min(99, Math.floor(at / file.size * 100))); }
+      else if (x.status && x.status < 500 && ![408, 409, 423, 429].includes(x.status)) refuse(x);
+      else {
+        if (++miss > 6) throw new Error("The connection dropped. Try again.");
+        await new Promise(ok => setTimeout(ok, Math.min(10000, 500 * 2 ** miss)));
+        // ask how much arrived before going on
+        if (url) { const y = await send("HEAD", url, {}); if (y.status >= 200 && y.status < 300) at = +y.getResponseHeader("Upload-Offset"); }
+      }
+    }
+    return path;
+  },
   async reset(email) { const { error } = await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (error) throw new Error(error.message); },
   async newPassword(pw) { const { error } = await this.sb.auth.updateUser({ password: pw }); if (error) throw new Error(error.message); },
   where: "Your settings are saved to your account and open on any device you sign in from."
@@ -2151,6 +2324,8 @@ const Local = {
   async putPhoto(u, blob) { return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); }); },
   async getPhoto(path) { return (await fetch(path)).blob(); },
   async dropPhotos() {},
+  async videoUrl() { throw new Error("Videos need a cloud account."); },
+  async putVideo() { throw new Error("Videos need a cloud account."); },
   async reset() { throw new Error("Accounts on this device cannot be reset by email. Create a new account, or use Account > Backup to move your settings."); },
   where: "Your settings are saved on this device. Sign in on this device to see them."
 };
@@ -2196,7 +2371,7 @@ const Auth = {
   async signOut() {
     await this.flush();
     try { await this.store.signOut(); } catch (e) {}
-    this.user = null; this.email = ""; Photos.clear(); resState.clear(); st.res = 0; cfg = clone(DEFAULTS); hasSaved = false;
+    this.user = null; this.email = ""; Photos.clear(); resState.clear(); [...vidState.keys()].forEach(vidStop); vidState.clear(); vidLinks.clear(); st.res = st.vid = 0; cfg = clone(DEFAULTS); hasSaved = false;
     $("#app").innerHTML = ""; $("#nav").innerHTML = ""; $("#banner").hidden = true;
     Gate.show("in");
   }

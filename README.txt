@@ -22,6 +22,9 @@ NOTES
 - Before and after photos (Portal settings > Results) are kept in a private
   storage bucket, "results", in a folder only that account can open. The bucket
   and its rules are in supabase/migrations. These photos need internet to load.
+- Technology videos (Portal settings > Videos) are kept the same way in the
+  private bucket "videos". The largest file allowed is the lower of 500 MB and
+  the file size limit in the Supabase project's Storage settings.
 - To update the app, replace the files on the host. Devices pick up the
   new version the next time they open the app while online (shown from the
   open after that).
