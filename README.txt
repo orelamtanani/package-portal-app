@@ -19,6 +19,9 @@ NOTES
   screen. Its Portal settings (business name, packages, treatments, prices)
   are saved to that account and open on any device it signs in from.
 - Accounts and settings are kept in the Supabase project "Package Portal".
+- Before and after photos (Portal settings > Results) are kept in a private
+  storage bucket, "results", in a folder only that account can open. The bucket
+  and its rules are in supabase/migrations. These photos need internet to load.
 - To update the app, replace the files on the host. Devices pick up the
   new version the next time they open the app while online (shown from the
   open after that).
