@@ -1341,8 +1341,10 @@ const cats = list => [...new Set((list || []).map(x => (x.category || "").trim()
 // treatments: Medical is always offered in settings; on the page it comes after the other categories, and "Other" holds treatments without one
 const MEDICAL = "Medical";
 const sameCat = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
-// a line shown with a category; Medical says who gives the treatments until the business writes its own
-const catNote = c => { const k = String(c).toLowerCase(), n = (cfg.catNotes || {})[k]; return n === undefined ? (k === "medical" ? "Performed by a nurse" : "") : n; };
+// how a category is written on the portal, and an optional line above its treatments; Medical says who gives the treatments
+const catText = (k, c) => String((cfg[k] || {})[String(c).toLowerCase()] ?? "").trim();
+const catNote = c => catText("catNotes", c);
+const catName = c => catText("catNames", c) || (sameCat(c, MEDICAL) ? "Medical by Nurse" : c);
 const tcat = t => (t.category || "").trim() || "Other";
 const tcats = () => { const rank = c => c === "Other" ? 2 : c.toLowerCase() === "medical" ? 1 : 0; return [...new Set(arr("treatments").map(tcat))].sort((a, b) => rank(a) - rank(b)); };
 const arr = k => Array.isArray(cfg[k]) ? cfg[k] : [];
@@ -1525,7 +1527,7 @@ function pack(name) {
 }
 function renderTreatments() {
   const c = tcats(); if (st.tCat >= c.length) st.tCat = 0;
-  $("#tcats").innerHTML = c.length > 1 ? c.map((x, i) => `<button class="pill" data-act="tcat" data-i="${i}" aria-pressed="${i === st.tCat}">${esc(x)}<span class="cnt">${cfg.treatments.filter(t => tcat(t) === x).length}</span></button>`).join("") : "";
+  $("#tcats").innerHTML = c.length > 1 ? c.map((x, i) => `<button class="pill" data-act="tcat" data-i="${i}" aria-pressed="${i === st.tCat}">${esc(catName(x))}<span class="cnt">${cfg.treatments.filter(t => tcat(t) === x).length}</span></button>`).join("") : "";
   $("#tnote").textContent = c.length ? catNote(c[st.tCat]) : "";
   const list = c.length > 1 ? cfg.treatments.filter(t => tcat(t) === c[st.tCat]) : cfg.treatments;
   $("#tgrid").innerHTML = list.map((t, i) => { const d = tdesc(t.desc); return `<div class="tr c${i % 4}" style="animation-delay:${i * 45}ms">${tphoto(t) ? `<span class="tph"><img src="${esc(tphoto(t))}" alt=""></span>` : `<span class="ic" aria-hidden="true">${icon(t.name, i, 34)}</span>`}<div class="tr-t"><h3>${esc(tname(t.name))}</h3>${d ? `<p class="small">${esc(d)}</p>` : ""}</div><div class="tr-r"><span class="price">${money2(num(t.price))}</span><button type="button" class="tmore" data-act="tmore" aria-expanded="false" hidden>More</button></div></div>`; }).join("");
@@ -1868,7 +1870,8 @@ function edList(key) {
 function catSort() {
   const all = catList("treatments.0"), c = all.find(x => sameCat(x, st.sortCat)) || all.find(x => sameCat(x, MEDICAL)), T = arr("treatments");
   return `<div class="grp"><div class="seg3" role="group" aria-label="Category">${all.map(x => `<button type="button" class="chip" data-act="sortcat" data-v="${esc(x)}" aria-pressed="${x === c}">${esc(x)} (${T.filter(t => sameCat(t.category, x)).length})</button>`).join("")}</div>
-    <label class="fld" for="e-catnote"><span class="fl">Line shown with ${esc(c)}</span><input id="e-catnote" data-catnote="${esc(c.toLowerCase())}" value="${esc(catNote(c))}" placeholder="Optional"></label></div>
+    <label class="fld" for="e-catname"><span class="fl">Name on the portal</span><input id="e-catname" data-cattext="catNames" data-cat-key="${esc(c.toLowerCase())}" value="${esc(catName(c))}" placeholder="${esc(c)}"></label>
+    <label class="fld" for="e-catnote"><span class="fl">Line above the treatments</span><input id="e-catnote" data-cattext="catNotes" data-cat-key="${esc(c.toLowerCase())}" value="${esc(catNote(c))}" placeholder="Optional"></label></div>
     <div class="grp"><span class="fl">Tap the treatments that belong to ${esc(c)}</span><div class="cks">${T.map((t, i) => { const on = sameCat(t.category, c), ph = tphoto(t);
       return `<button type="button" class="ck" role="checkbox" aria-checked="${on}" data-act="catmark" data-i="${i}" data-v="${esc(c)}">${ph ? `<img src="${esc(ph)}" alt="">` : `<span class="acc-ph" aria-hidden="true">${icon(t.name, i, 22)}</span>`}<span class="acc-t"><b>${esc(tname(t.name) || "treatment")}</b><small>${on ? esc(c) : t.category ? "Now in " + esc(t.category) : "No category"}</small></span><i aria-hidden="true"></i></button>`; }).join("")}</div></div>`;
 }
@@ -1919,7 +1922,7 @@ document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; st.open = t.dataset.path.replace(/\.category$/, ""); renderEditor(); const n = document.getElementById(t.id); if (n) { n.value = ""; n.focus(); } e.stopImmediatePropagation(); return; }
   if (t.dataset.feat) { const v = String(getPath(t.dataset.feat) || ""); setPath(t.dataset.feat, (/^\s*-/.test(v) ? "-" : "") + t.value); save(); renderPage(); return; }
-  if (t.dataset.catnote) { cfg.catNotes = Object.assign({}, cfg.catNotes, { [t.dataset.catnote]: t.value }); save(); renderPage(); return; }
+  if (t.dataset.cattext) { const k = t.dataset.cattext; cfg[k] = Object.assign({}, cfg[k], { [t.dataset.catKey]: t.value }); save(); renderPage(); return; }
   if (t.dataset.dur) { cfg.durations = [0, 1, 2].map(i => +$("#e-dur-" + i).value); st.dur = null; save(); renderPage(); return; }
   if (t.dataset.offer) { const i = +t.dataset.offer, r = t.closest(".lrow"); cfg.localOffers[i] = `${r.querySelector('[data-part="p"]').value} ${r.querySelector('[data-part="c"]').value.trim().toUpperCase()}`; save(); renderPage(); return; }
 }, true);
