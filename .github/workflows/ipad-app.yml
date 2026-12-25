@@ -1,0 +1,31 @@
+name: iPad app
+on:
+  pull_request:
+    paths: [index.html, supabase.js, fonts/**, icons/**, ios/**, .github/workflows/ipad-app.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The page works inside the app's web view
+        run: |
+          swiftc -parse-as-library ios/PackagePortal/BundleFiles.swift ios/check.swift -o /tmp/check
+          /tmp/check .
+      - name: Build for release, unsigned
+        run: xcodebuild -project ios/PackagePortal.xcodeproj -scheme PackagePortal -configuration Release -destination 'generic/platform=iOS' -derivedDataPath /tmp/release CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Open on an iPad simulator
+        run: |
+          xcodebuild -project ios/PackagePortal.xcodeproj -scheme PackagePortal -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/sim -quiet build
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for L in json.load(sys.stdin)['devices'].values() for d in L if 'iPad Pro 13' in d['name']))")
+          xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" /tmp/sim/Build/Products/Debug-iphonesimulator/PackagePortal.app
+          xcrun simctl launch "$id" com.orelamtanani.packageportal
+          sleep 20
+          xcrun simctl io "$id" screenshot ipad.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipad-screenshot
+          path: ipad.png
