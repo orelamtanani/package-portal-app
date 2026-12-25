@@ -18,6 +18,10 @@ struct Check {
         out.secure = window.isSecureContext && !!crypto.subtle && !!crypto.randomUUID();
         out.fonts = (await document.fonts.load('16px Outfit')).length > 0;
         out.noInstallTip = !document.querySelector('#pwa-tip').classList.contains('on');
+        const bar = document.querySelector('meta[name="theme-color"]'), dark = bar.content;
+        document.querySelector('#gate').hidden = true; barColor();
+        out.barFollowsPage = dark !== bar.content && /^rgb/.test(dark) && /^rgb/.test(bar.content);
+        document.querySelector('#gate').hidden = false; barColor();
         await Keep.set('t', new Blob(['ok'], { type: 'image/jpeg' }));
         out.keepsPhotos = await (await Keep.get('t')).text() === 'ok';
         await Keep.del('t');

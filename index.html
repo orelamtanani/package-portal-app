@@ -1476,6 +1476,7 @@ function useSamples() {
 }
 function renderPage() {
   document.documentElement.dataset.palette = cfg.palette || "champagne";
+  barColor();
   document.title = cfg.name || "Package Portal";
   const dv = cfg.device || {};
   const has = { device: !!dv.name, treatments: arr("treatments").length, packages: arr("packages").length, products: arr("products").length, results: resPairs().length, videos: vidList().length };
@@ -2511,6 +2512,8 @@ addEventListener("online", () => { if (Auth.offline) Auth.back(); else if (Auth.
 addEventListener("pagehide", () => Auth.flush());
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") Auth.flush(); });
 
+// the iPad app paints the strips around the page (status bar, home bar) in the theme color
+const barColor = () => { if (window.PORTAL_APP) $('meta[name="theme-color"]').content = getComputedStyle($("#gate").hidden ? document.body : $("#gate")).backgroundColor; };
 const Gate = {
   mode: "in",
   init() {
@@ -2523,7 +2526,7 @@ const Gate = {
   },
   show(mode) {
     this.mode = mode; const g = $("#gate"), last = LS.get("pp-last");
-    g.hidden = false; document.body.style.overflow = "hidden";
+    g.hidden = false; document.body.style.overflow = "hidden"; barColor();
     document.querySelectorAll("[data-gmode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gmode === mode));
     $(".gseg").hidden = mode === "newpw";
     $("#g-bizl").hidden = mode !== "up";
