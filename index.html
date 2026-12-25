@@ -1076,9 +1076,21 @@ html{scroll-snap-type:none}
 #ed .rup:focus-within .rtile{outline:2px solid var(--accent);outline-offset:2px}
 #ed .rtile.one{aspect-ratio:3/2}
 #ed .rtile.one img{object-fit:contain}
+#ed .ed-b>.rmode{background:var(--card)}
 #ed .rmode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:999px;padding:4px}
 #ed .rmode button{border:0;background:none;border-radius:999px;min-height:44px;font-size:15px;color:var(--muted)}
 #ed .rmode button[aria-pressed="true"]{background:var(--dark);color:var(--on-dark)}
+#ed .seg3{display:flex;flex-wrap:wrap;gap:8px}
+#ed .cks{display:grid;gap:8px}
+#ed .ck{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid transparent;background:var(--bg);border-radius:16px;padding:8px 14px 8px 8px;min-height:60px;text-align:left}
+#ed .ck[aria-checked="true"]{border-color:var(--good)}
+#ed .ck img,#ed .ck .acc-ph{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none}
+#ed .ck .acc-ph{background:var(--card)}
+#ed .ck .acc-t{gap:1px}
+#ed .ck i{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card)}
+#ed .ck[aria-checked="true"] i{border-color:var(--good);background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center no-repeat}
+.tnote{text-align:center;font-size:17px;font-weight:300;color:var(--muted);padding:20px 24px 0}
+.tnote:empty{display:none}
 #ed .rerr{font-size:13px;color:var(--warn);text-align:center}
 </style>
 </head>
@@ -1328,6 +1340,9 @@ const money2 = n => esc(cfg.currency) + (Number.isInteger(n) ? n.toLocaleString(
 const cats = list => [...new Set((list || []).map(x => (x.category || "").trim()).filter(Boolean))];
 // treatments: Medical is always offered in settings; on the page it comes after the other categories, and "Other" holds treatments without one
 const MEDICAL = "Medical";
+const sameCat = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+// a line shown with a category; Medical says who gives the treatments until the business writes its own
+const catNote = c => { const k = String(c).toLowerCase(), n = (cfg.catNotes || {})[k]; return n === undefined ? (k === "medical" ? "Performed by a nurse" : "") : n; };
 const tcat = t => (t.category || "").trim() || "Other";
 const tcats = () => { const rank = c => c === "Other" ? 2 : c.toLowerCase() === "medical" ? 1 : 0; return [...new Set(arr("treatments").map(tcat))].sort((a, b) => rank(a) - rank(b)); };
 const arr = k => Array.isArray(cfg[k]) ? cfg[k] : [];
@@ -1402,7 +1417,7 @@ function renderPage() {
 
   if (st.view === "home" && has.treatments) h += `<section id="treatments" class="sec"><div class="wrap">
     <div class="shead"><div class="shead-l"><h2 class="h">Treatments</h2><div class="controls"><div class="pills" id="tcats"></div></div></div></div>
-    <div class="tstage">${ph ? `<img class="tbg" src="${MOOD[4][0]}" alt="">` : ""}<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><div class="tlist" id="tgrid"></div></div></div></section>`;
+    <div class="tstage">${ph ? `<img class="tbg" src="${MOOD[4][0]}" alt="">` : ""}<span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span><p class="tnote" id="tnote"></p><div class="tlist" id="tgrid"></div></div></div></section>`;
 
   if (st.view === "home" && has.results) h += resSection();
 
@@ -1511,6 +1526,7 @@ function pack(name) {
 function renderTreatments() {
   const c = tcats(); if (st.tCat >= c.length) st.tCat = 0;
   $("#tcats").innerHTML = c.length > 1 ? c.map((x, i) => `<button class="pill" data-act="tcat" data-i="${i}" aria-pressed="${i === st.tCat}">${esc(x)}<span class="cnt">${cfg.treatments.filter(t => tcat(t) === x).length}</span></button>`).join("") : "";
+  $("#tnote").textContent = c.length ? catNote(c[st.tCat]) : "";
   const list = c.length > 1 ? cfg.treatments.filter(t => tcat(t) === c[st.tCat]) : cfg.treatments;
   $("#tgrid").innerHTML = list.map((t, i) => { const d = tdesc(t.desc); return `<div class="tr c${i % 4}" style="animation-delay:${i * 45}ms">${tphoto(t) ? `<span class="tph"><img src="${esc(tphoto(t))}" alt=""></span>` : `<span class="ic" aria-hidden="true">${icon(t.name, i, 34)}</span>`}<div class="tr-t"><h3>${esc(tname(t.name))}</h3>${d ? `<p class="small">${esc(d)}</p>` : ""}</div><div class="tr-r"><span class="price">${money2(num(t.price))}</span><button type="button" class="tmore" data-act="tmore" aria-expanded="false" hidden>More</button></div></div>`; }).join("");
   $("#tgrid").style.setProperty("--rows", Math.max(1, Math.ceil($("#tgrid").children.length / 2)));
@@ -1848,6 +1864,14 @@ function edList(key) {
     fld("Short description", `products.${i}.desc`, "", p.desc) + fld("Tag on the photo", `products.${i}.tag`, "", p.tag === undefined ? (TAGS[String(p.name || "").trim().toLowerCase()] || "") : p.tag, "e.g. Day care"))).join("") + addBtn(key);
   return L.map((f, i) => card(key, i, f.title, f.desc, "", fld("Title", `${key}.${i}.title`, "", f.title) + fld("Short line", `${key}.${i}.desc`, "", f.desc))).join("") + addBtn(key);
 }
+// sort treatments: pick a category, then tap every treatment that belongs to it. A treatment sits in one category at a time.
+function catSort() {
+  const all = catList("treatments.0"), c = all.find(x => sameCat(x, st.sortCat)) || all.find(x => sameCat(x, MEDICAL)), T = arr("treatments");
+  return `<div class="grp"><div class="seg3" role="group" aria-label="Category">${all.map(x => `<button type="button" class="chip" data-act="sortcat" data-v="${esc(x)}" aria-pressed="${x === c}">${esc(x)} (${T.filter(t => sameCat(t.category, x)).length})</button>`).join("")}</div>
+    <label class="fld" for="e-catnote"><span class="fl">Line shown with ${esc(c)}</span><input id="e-catnote" data-catnote="${esc(c.toLowerCase())}" value="${esc(catNote(c))}" placeholder="Optional"></label></div>
+    <div class="grp"><span class="fl">Tap the treatments that belong to ${esc(c)}</span><div class="cks">${T.map((t, i) => { const on = sameCat(t.category, c), ph = tphoto(t);
+      return `<button type="button" class="ck" role="checkbox" aria-checked="${on}" data-act="catmark" data-i="${i}" data-v="${esc(c)}">${ph ? `<img src="${esc(ph)}" alt="">` : `<span class="acc-ph" aria-hidden="true">${icon(t.name, i, 22)}</span>`}<span class="acc-t"><b>${esc(tname(t.name) || "treatment")}</b><small>${on ? esc(c) : t.category ? "Now in " + esc(t.category) : "No category"}</small></span><i aria-hidden="true"></i></button>`; }).join("")}</div></div>`;
+}
 function renderEditor() {
   $("#tabs").innerHTML = TABS.map((t, i) => `<button data-act="tab" data-i="${i}" aria-pressed="${i === st.tab}">${t}</button>`).join("");
   const t = TABS[st.tab]; let h = "";
@@ -1855,7 +1879,7 @@ function renderEditor() {
     `<div class="grp">${pick("Currency", "currency", cfg.currency, CURRENCIES.map(c => [c, c]))}<div class="fld"><span class="fl">Color theme</span><div class="pal">${PALETTES.map(p => `<button type="button" data-act="pal" data-v="${p[0]}" aria-pressed="${(cfg.palette || "champagne") === p[0]}"><i style="background:linear-gradient(135deg,${p[3]} 50%,${p[2]} 50%)"></i>${p[1]}</button>`).join("")}</div></div>` +
     sw("Spa photos in the background", "showPhotos", cfg.showPhotos !== false) + `</div>`;
   if (t === "Packages") h = `<div class="grp">${durPick()}${chips("Quick discount buttons", "discountPresets", cfg.discountPresets, DISCOUNTS, "%")}</div>` + edList("packages");
-  if (t === "Treatments") h = `<p class="small">Choose a category for each treatment. Tap a treatment to edit it.</p>` + edList("treatments");
+  if (t === "Treatments") h = `<div class="rmode" role="group" aria-label="Treatments settings">${[["", "Edit treatments"], ["1", "Sort into categories"]].map(m => `<button type="button" data-act="tsort" data-v="${m[0]}" aria-pressed="${!!st.sort === !!m[0]}">${m[1]}</button>`).join("")}</div>` + (st.sort ? catSort() : edList("treatments"));
   if (t === "Results") h = `<p class="small">Only your account can see these photos. Add photos of clients who agreed to be shown.</p>` + edList("results");
   if (t === "Products") h = edList("products");
   if (t === "Device") { const d = cfg.device || (cfg.device = clone(DEFAULTS.device));
@@ -1895,6 +1919,7 @@ document.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.cat && t.value === "__new") { st.newCat = t.dataset.path; st.open = t.dataset.path.replace(/\.category$/, ""); renderEditor(); const n = document.getElementById(t.id); if (n) { n.value = ""; n.focus(); } e.stopImmediatePropagation(); return; }
   if (t.dataset.feat) { const v = String(getPath(t.dataset.feat) || ""); setPath(t.dataset.feat, (/^\s*-/.test(v) ? "-" : "") + t.value); save(); renderPage(); return; }
+  if (t.dataset.catnote) { cfg.catNotes = Object.assign({}, cfg.catNotes, { [t.dataset.catnote]: t.value }); save(); renderPage(); return; }
   if (t.dataset.dur) { cfg.durations = [0, 1, 2].map(i => +$("#e-dur-" + i).value); st.dur = null; save(); renderPage(); return; }
   if (t.dataset.offer) { const i = +t.dataset.offer, r = t.closest(".lrow"); cfg.localOffers[i] = `${r.querySelector('[data-part="p"]').value} ${r.querySelector('[data-part="c"]').value.trim().toUpperCase()}`; save(); renderPage(); return; }
 }, true);
@@ -1933,6 +1958,9 @@ document.addEventListener("click", e => {
   else if (act === "tab") { st.tab = i; st.resetArmed = false; renderEditor(); }
   else if (act === "add") { cfg[a.dataset.list] = arr(a.dataset.list); cfg[a.dataset.list].push(clone(LISTS[a.dataset.list].blank)); changed(true); }
   else if (act === "del") { const x = cfg[a.dataset.list].splice(i, 1)[0]; if (a.dataset.list === "results") Photos.drop(...resFiles(x)); changed(true); }
+  else if (act === "tsort") { st.sort = v; renderEditor(); }
+  else if (act === "sortcat") { st.sortCat = v; renderEditor(); }
+  else if (act === "catmark") { const t = cfg.treatments[i]; t.category = sameCat(t.category, v) ? "" : v; changed(true); const f = $(`#ed .ck[data-i="${i}"]`); if (f) f.focus({ preventScroll: true }); }
   else if (act === "resmode") { cfg.results[i].mode = v; changed(true); }
   else if (act === "rmres") { const x = cfg.results[i]; Photos.drop(x[v]); x[v] = ""; changed(true); }
   else if (act === "up") { const l = cfg[a.dataset.list]; [l[i - 1], l[i]] = [l[i], l[i - 1]]; changed(true); }
