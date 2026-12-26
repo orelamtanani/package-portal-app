@@ -25,22 +25,22 @@
 		AA000000000000000000000B = {isa = XCConfigurationList; buildConfigurations = (AA000000000000000000000D, AA000000000000000000000E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		AA000000000000000000000C = {isa = XCConfigurationList; buildConfigurations = (AA000000000000000000000F, AA0000000000000000000010); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		AA000000000000000000000D = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = MU85G6HJDP; CURRENT_PROJECT_VERSION = 2; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Package Portal"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos and videos for your portal, such as before and after results.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound when you film a video for your portal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.orelamtanani.packageportal; PRODUCT_NAME = PackagePortal; TARGETED_DEVICE_FAMILY = 2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.aogroupbh.packageportal; PRODUCT_NAME = PackagePortal; TARGETED_DEVICE_FAMILY = 2;
 			}; };
 		AA000000000000000000000E = {isa = XCBuildConfiguration; name = Release; buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = MU85G6HJDP; CURRENT_PROJECT_VERSION = 2; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Package Portal"; INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos and videos for your portal, such as before and after results.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record sound when you film a video for your portal.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.orelamtanani.packageportal; PRODUCT_NAME = PackagePortal; TARGETED_DEVICE_FAMILY = 2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks"; PRODUCT_BUNDLE_IDENTIFIER = com.aogroupbh.packageportal; PRODUCT_NAME = PackagePortal; TARGETED_DEVICE_FAMILY = 2;
 			}; };
 		AA000000000000000000000F = {isa = XCBuildConfiguration; name = Debug; buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
