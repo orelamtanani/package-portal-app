@@ -887,7 +887,7 @@ button,a,[data-act],[data-go]{-webkit-tap-highlight-color:transparent;touch-acti
 /* smooth scrolling: no snapping, light header, animations paused off screen */
 html{scroll-snap-type:none}
 #app>.sec{scroll-snap-align:none}
-#top{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(233,228,220,.96)}
+#top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
 .orb,.ded-blob,.ded-bg i{will-change:transform}
 #app>.sec.away *,#app>.sec.away *::before,#app>.sec.away *::after{animation-play-state:paused !important}
 /* device page: jewel-style medallion icons */
@@ -1610,7 +1610,7 @@ addEventListener("resize", () => {
     fitW = innerWidth; fitH = innerHeight; fit();
   }, 160);
 });
-addEventListener("orientationchange", () => setTimeout(() => { fitW = innerWidth; fitH = innerHeight; fit(); }, 350));
+addEventListener("orientationchange", () => setTimeout(() => { spy.want = ""; fitW = innerWidth; fitH = innerHeight; fit(); spy(); }, 350));
 // animations run only in the section on screen
 const secWatch = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("away", !e.isIntersecting); if (!e.isIntersecting && e.target.id === "videos") vidPause(); }), { rootMargin: "120px 0px" }) : null;
 function watchSecs() { if (!secWatch) return; secWatch.disconnect(); document.querySelectorAll("#app > .sec").forEach(x => secWatch.observe(x)); }
