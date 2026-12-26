@@ -3,19 +3,32 @@ import WebKit
 
 @main
 struct PackagePortalApp: App {
+    @State private var bar = UIColor(red: 43 / 255, green: 39 / 255, blue: 35 / 255, alpha: 1)
+
     var body: some Scene {
         WindowGroup {
-            PortalView()
+            PortalView(bar: $bar)
                 .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
                 .ignoresSafeArea(.keyboard) // the web view moves for the keyboard by itself
-                .background(Color(red: 233 / 255, green: 228 / 255, blue: 220 / 255))
-                .preferredColorScheme(.light)
+                .background(Color(bar))
+                .preferredColorScheme(bar.isDark ? .dark : .light) // the status bar's text
         }
+    }
+}
+
+private extension UIColor {
+    var isDark: Bool {
+        var white: CGFloat = 0
+        getWhite(&white, alpha: nil)
+        return white < 0.5
     }
 }
 
 /// The portal page, opened from the files inside the app.
 struct PortalView: UIViewRepresentable {
+    /// The page's theme color, for the strips the page does not cover.
+    @Binding var bar: UIColor
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -26,6 +39,13 @@ struct PortalView: UIViewRepresentable {
         view.uiDelegate = context.coordinator
         view.isOpaque = false
         view.backgroundColor = .clear
+        view.scrollView.backgroundColor = .clear
+        let bar = $bar
+        context.coordinator.themeColor = view.observe(\.themeColor) { view, _ in
+            MainActor.assumeIsolated {
+                if let color = view.themeColor { bar.wrappedValue = color }
+            }
+        }
         #if DEBUG
         view.isInspectable = true
         #endif
@@ -33,9 +53,14 @@ struct PortalView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: WKWebView, context: Context) {}
+    func updateUIView(_ view: WKWebView, context: Context) {
+        // Keyboards and menus follow the page's own theme, not the iPad's setting.
+        view.overrideUserInterfaceStyle = bar.isDark ? .dark : .light
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        var themeColor: NSKeyValueObservation?
+
         // The app shows only its own page. Any other address opens in Safari.
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
