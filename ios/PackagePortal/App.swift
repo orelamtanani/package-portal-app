@@ -37,7 +37,6 @@ struct PortalView: UIViewRepresentable {
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
-        view.overrideUserInterfaceStyle = .light // the page has one look
         view.isOpaque = false
         view.backgroundColor = .clear
         view.scrollView.backgroundColor = .clear
@@ -54,7 +53,10 @@ struct PortalView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: WKWebView, context: Context) {}
+    func updateUIView(_ view: WKWebView, context: Context) {
+        // Keyboards and menus follow the page's own theme, not the iPad's setting.
+        view.overrideUserInterfaceStyle = bar.isDark ? .dark : .light
+    }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         var themeColor: NSKeyValueObservation?

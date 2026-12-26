@@ -1177,6 +1177,10 @@ html{scroll-snap-type:none}
 .tnote{text-align:center;font-size:17px;font-weight:300;color:var(--muted);padding:20px 24px 0}
 .tnote:empty{display:none}
 #ed .rerr{font-size:13px;color:var(--warn);text-align:center}
+/* Safari lets blurred photos show past rounded corners, so these panels are also clipped to their shape */
+.pstage,.pband{clip-path:inset(0 round 44px)}
+.tstage{clip-path:inset(0 round 36px)}
+@media (max-width:900px){.pstage,.pband{clip-path:inset(0 round 32px)}}
 /* Dark theme: the same design on a dark ground. Selected items turn light, because a dark fill no longer stands out. */
 :root[data-palette="dark"]{color-scheme:dark;--bg:#3B3731;--card:#2B2926;--ink:#F1ECE4;--muted:#BFB6AA;--soft:#47423B;--line:#575047;--accent:#F0CDB0;--accent-2:#D9B99B;--on-accent:#2B2723;--dark:#211F1C;--on-dark:#F4F1EB;--dark-muted:#CFC6BA;--dark-line:#5A524A;--good:#A5D3B5;--warn:#F2B08A;--sel:#E4DFD9;--sel-ink:#2B2723;--tint-a:#4B5046;--tint-a-ink:#CBD8C0;--tint-a-line:#626A5B;--tint-b:#524541;--tint-b-ink:#F2C3B4;--tint-b-line:#6C5B55}
 [data-palette="dark"] body::before{opacity:.42;filter:blur(46px) saturate(1.1) brightness(.6)}
