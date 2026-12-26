@@ -1650,18 +1650,29 @@ function spy() {
 // scroll: one cheap check per frame
 let spyQueued = false;
 ["wheel", "touchmove"].forEach(n => addEventListener(n, () => { spy.want = ""; }, { passive: true }));
-addEventListener("scroll", () => { if (spyQueued) return; spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); }); }, { passive: true });
+addEventListener("scroll", () => { if (spyQueued) return; spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); mark(); }); }, { passive: true });
 // resize: re-fit only on a real change of size. On iPad the browser bars slide in and out while scrolling,
 // which changes the height a little on every swipe; re-fitting then makes the page jump.
-let fitW = innerWidth, fitH = innerHeight, fitT = 0;
+let fitW = innerWidth, fitH = innerHeight, fitT = 0, atSec = "";
+// turning the iPad changes every section's height, so a section that sat at the top is put back there
+function mark() {
+  if (innerWidth !== fitW) return; // mid-turn: keep the section from before it
+  const hh = $("#top").offsetHeight, x = [...document.querySelectorAll("#app > .sec[id]")].find(e => Math.abs(e.getBoundingClientRect().top - hh) < 60);
+  atSec = x && scrollY > 0 ? x.id : "";
+}
+function refit() {
+  const id = atSec, e = id && document.getElementById(id);
+  fitW = innerWidth; fitH = innerHeight; fit();
+  if (e) { e.scrollIntoView({ behavior: "instant", block: "start" }); atSec = id; }
+}
 addEventListener("resize", () => {
   clearTimeout(fitT);
   fitT = setTimeout(() => {
     if (innerWidth === fitW && Math.abs(innerHeight - fitH) < 140) return;
-    fitW = innerWidth; fitH = innerHeight; fit();
+    refit();
   }, 160);
 });
-addEventListener("orientationchange", () => setTimeout(() => { spy.want = ""; fitW = innerWidth; fitH = innerHeight; fit(); spy(); }, 350));
+addEventListener("orientationchange", () => setTimeout(() => { spy.want = ""; refit(); spy(); }, 350));
 // animations run only in the section on screen
 const secWatch = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("away", !e.isIntersecting); if (!e.isIntersecting && e.target.id === "videos") vidPause(); }), { rootMargin: "120px 0px" }) : null;
 function watchSecs() { if (!secWatch) return; secWatch.disconnect(); document.querySelectorAll("#app > .sec").forEach(x => secWatch.observe(x)); }
