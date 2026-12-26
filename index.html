@@ -74,7 +74,7 @@ button{cursor:pointer}
 #nav{display:flex;gap:2px;margin:0 auto;overflow-x:auto;scrollbar-width:none;min-width:0;background:var(--dark);border-radius:999px;padding:5px}
 #nav::-webkit-scrollbar{display:none}
 #nav button{background:none;border:0;padding:9px 16px;font-size:14px;color:var(--dark-muted);white-space:nowrap;border-radius:999px}
-#nav button:hover{background:var(--on-dark);color:var(--dark)}
+@media (hover:hover){#nav button:hover{background:var(--on-dark);color:var(--dark)}}
 #top .btn{flex:none}
 
 #hero{padding:12px 0 56px}
@@ -953,7 +953,7 @@ html{scroll-snap-type:none}
 .glink{background:none;border:0;color:var(--dark-muted);font-size:13px;text-decoration:underline;justify-self:center;min-height:32px}
 .gnote{font-size:12px;color:var(--dark-muted);text-align:center;opacity:.8}
 #nav .nav-set{display:flex;align-items:center;gap:8px;margin-left:6px;border-left:1px solid var(--dark-line);border-radius:0 999px 999px 0;color:var(--accent-2)}
-#nav .nav-set:hover{color:var(--dark)}
+@media (hover:hover){#nav .nav-set:hover{color:var(--dark)}}
 #nav .nav-out{color:var(--dark-muted);font-size:13px}
 .acct{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
 .acct p{font-size:14px}
