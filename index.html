@@ -502,7 +502,7 @@ footer .wrap{justify-content:flex-end}
 .shead .h{margin-bottom:22px}
 .shead .controls{margin-bottom:0}
 .shead-l>.h:last-child{margin-bottom:0}
-body::before{content:"";position:fixed;inset:-60px;background:var(--pbg,none) center/cover no-repeat;filter:blur(46px) saturate(1.1);opacity:.34;z-index:-1;pointer-events:none}
+body::before{content:"";position:fixed;inset:-140px;background:var(--pbg,none) center/cover no-repeat;filter:blur(46px) saturate(1.1);opacity:.34;z-index:-1;pointer-events:none}
 .hb-s{padding:6px 0 10px}
 .hb{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;height:340px;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 40px 60px -40px rgba(43,39,35,.7)}
 .hb figure{margin:0;overflow:hidden;position:relative}
@@ -984,7 +984,7 @@ html{scroll-snap-type:none}
 #ed .chips{display:flex;flex-wrap:wrap;gap:8px}
 #ed .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;min-width:64px;padding:0 14px;font-size:15px}
 #ed .chip[aria-pressed="true"]{background:var(--dark);border-color:var(--dark);color:var(--on-dark)}
-#ed .pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#ed .pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 #ed .pal button{border:2px solid transparent;background:var(--bg);border-radius:16px;padding:10px 4px;display:grid;justify-items:center;gap:6px;font-size:13px;min-height:44px}
 #ed .pal i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 #ed .pal button[aria-pressed="true"]{border-color:var(--dark)}
@@ -1177,6 +1177,53 @@ html{scroll-snap-type:none}
 .tnote{text-align:center;font-size:17px;font-weight:300;color:var(--muted);padding:20px 24px 0}
 .tnote:empty{display:none}
 #ed .rerr{font-size:13px;color:var(--warn);text-align:center}
+/* Dark theme: the same design on a dark ground. Selected items turn light, because a dark fill no longer stands out. */
+:root[data-palette="dark"]{color-scheme:dark;--bg:#3B3731;--card:#2B2926;--ink:#F1ECE4;--muted:#BFB6AA;--soft:#47423B;--line:#575047;--accent:#F0CDB0;--accent-2:#D9B99B;--on-accent:#2B2723;--dark:#211F1C;--on-dark:#F4F1EB;--dark-muted:#CFC6BA;--dark-line:#5A524A;--good:#A5D3B5;--warn:#F2B08A;--sel:#E4DFD9;--sel-ink:#2B2723;--tint-a:#4B5046;--tint-a-ink:#CBD8C0;--tint-a-line:#626A5B;--tint-b:#524541;--tint-b-ink:#F2C3B4;--tint-b-line:#6C5B55}
+[data-palette="dark"] body::before{opacity:.42;filter:blur(46px) saturate(1.1) brightness(.6)}
+[data-palette="dark"] :is(.btn-ink,.pill[aria-pressed="true"],.seg button[aria-pressed="true"],.tabs button[aria-pressed="true"],.dur[aria-pressed="true"]),
+[data-palette="dark"] #ed :is(.chip,.rmode button)[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:var(--sel-ink)}
+[data-palette="dark"] .dur[aria-pressed="true"] :is(.dur-n,.dur-f){color:#6B4A30}
+[data-palette="dark"] .cat[aria-pressed="true"]{background:linear-gradient(180deg,#F7F3ED,#E4D6C6);color:var(--sel-ink)}
+[data-palette="dark"] .cat[aria-pressed="true"] .cat-t small{color:#6B4A30}
+[data-palette="dark"] .catbar{background:var(--card)}
+[data-palette="dark"] .badge.save{color:var(--sel-ink)}
+[data-palette="dark"] .pk .mo:not(.plate .mo),[data-palette="dark"] #pcards .pk .gets{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+[data-palette="dark"] .pk .gets .dot.new{color:#fff}
+[data-palette="dark"] .pk.ta .gets .dot.new{background:#5F7355}
+[data-palette="dark"] .pk.tb .gets .dot.new{background:#8A4532}
+[data-palette="dark"] .pstage .pk.pop .gets .dot.new{background:#7A4E2D;color:#fff}
+[data-palette="dark"] .gets li.new{background:linear-gradient(90deg,rgba(217,185,155,.2),rgba(217,185,155,0))}
+[data-palette="dark"] #pcards .pk h3.tn{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+[data-palette="dark"] #pcards .pk h3.t-silver{background-image:linear-gradient(100deg,#B4B8C2 0%,#C6CAD3 34%,#FFFFFF 44%,#C6CAD3 54%,#B4B8C2 100%)}
+[data-palette="dark"] #pcards .pk h3.t-gold{background-image:linear-gradient(100deg,#DDB25A 0%,#EBCB78 34%,#FFF1C9 44%,#EBCB78 54%,#DDB25A 100%)}
+[data-palette="dark"] #pcards .pk h3.t-diamond{background-image:linear-gradient(100deg,#8CC3DE 0%,#A9D3EA 34%,#FFFFFF 44%,#A9D3EA 54%,#8CC3DE 100%)}
+[data-palette="dark"] .tstage :is(.o1,.o2,.o3){opacity:.1}
+[data-palette="dark"] .tr:hover{background:rgba(255,255,255,.07)}
+[data-palette="dark"] .tr .price{background:rgba(255,255,255,.09)}
+[data-palette="dark"] :is(.tr:hover,.pc:hover) .price{background:var(--sel);color:var(--sel-ink)}
+[data-palette="dark"] .tr.c2 .ic{background:#574A34;color:#EFD8A6}
+[data-palette="dark"] .pc.k2 .stage{background:#574A34}
+[data-palette="dark"] .pc.k3 .stage{background:#43474D}
+[data-palette="dark"] .halo{opacity:.25}
+[data-palette="dark"] :is(.ptag,.pcap span){background:rgba(33,31,28,.86)}
+[data-palette="dark"] .ded-b li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+[data-palette="dark"] .ded-b .bi{color:var(--tint-a-ink)}
+[data-palette="dark"] .ded-b li:nth-child(3n+2) .bi{color:var(--tint-b-ink)}
+[data-palette="dark"] .ded-b li:nth-child(3n) .bi{background:#574A34;color:#EFD8A6}
+[data-palette="dark"] .ded-inc span{color:var(--ink)}
+[data-palette="dark"] .ded-inc span:nth-child(3n){background:#574A34;color:var(--ink)}
+[data-palette="dark"] .ded-tk li:nth-child(4n+3){background:#574A34}
+[data-palette="dark"] .ded-tk li:nth-child(4n){background:var(--soft)}
+[data-palette="dark"] .ded-tk small{color:var(--ink)}
+[data-palette="dark"] .ded-tk .bi{background:rgba(255,255,255,.12)}
+[data-palette="dark"] .ded-blob{opacity:.5}
+[data-palette="dark"] #ed .sw::after{background:#fff}
+[data-palette="dark"] #ed .sw[aria-checked="true"]::after{background:#211F1C}
+[data-palette="dark"] #ed .pal button[aria-pressed="true"]{border-color:var(--sel)}
+[data-palette="dark"] #ed .mini.danger{color:#F2A58C}
+[data-palette="dark"] #ed :is(.fld select,.dur3 select,.acc-cat){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23BFB6AA' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 14px center !important}
+[data-palette="dark"] #ed :is(.inc[aria-pressed="true"],.ck[aria-checked="true"] i){background-color:#3F7A57}
+[data-palette="dark"] #pcards .pk{box-shadow:0 30px 50px -30px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.12),inset 0 0 0 5px rgba(255,255,255,.04)}
 </style>
 </head>
 <body>
@@ -1999,7 +2046,7 @@ function durPick() {
   return `<div class="fld"><span class="fl">Program lengths (months)</span><div class="dur3">${d.map((v, i) => `<label for="e-dur-${i}"><small>Option ${i + 1}</small><select id="e-dur-${i}" data-dur="${i}">${MONTHS.concat(MONTHS.includes(v) ? [] : [v]).sort((a, b) => a - b).map(n => `<option value="${n}" ${n === v ? "selected" : ""}>${n} months</option>`).join("")}</select></label>`).join("")}</div></div>`;
 }
 const DISCOUNTS = [5, 10, 15, 20, 25, 30, 40, 50];
-const PALETTES = [["champagne", "Stone", "#7A4E2D", "#E9E4DC"], ["sage", "Sage", "#4F6B45", "#E6E9E0"], ["slate", "Slate", "#34518F", "#E4E7EC"], ["rose", "Rose", "#8C3B5A", "#EFE4E4"]];
+const PALETTES = [["champagne", "Stone", "#7A4E2D", "#E9E4DC"], ["dark", "Dark", "#D9B99B", "#2B2926"], ["sage", "Sage", "#4F6B45", "#E6E9E0"], ["slate", "Slate", "#34518F", "#E4E7EC"], ["rose", "Rose", "#8C3B5A", "#EFE4E4"]];
 const LISTS = {
   treatments: { label: "treatment", blank: { name: "New treatment", price: 0, category: "", desc: "" } },
   results: { label: "result", blank: { title: "", note: "", before: "", after: "" } },
