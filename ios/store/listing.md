@@ -6,7 +6,7 @@ The text and pictures of the App Store page. The pictures show sample content on
 
 **Subtitle:** Show packages, menu and prices
 
-**Promotional text:** Show your packages, treatments and products on iPad, in your own colors, and help each client choose the plan that fits.
+**Promotional text:** Show your packages, treatments and products on iPad or iPhone, in your own colors, and help each client choose the plan that fits.
 
 **Keywords:** spa,salon,medspa,beauty,treatment,client,consultation,sales,menu,price,facial,skincare,offer
 
@@ -20,7 +20,7 @@ The text and pictures of the App Store page. The pictures show sample content on
 
 ## Description
 
-Package Portal turns your iPad into a presentation of everything your spa or salon offers. Sit with a client, show your packages side by side, and let them see what each one includes and what it costs per month.
+Package Portal turns your iPad or iPhone into a presentation of everything your spa or salon offers. Sit with a client, show your packages side by side, and let them see what each one includes and what it costs per month.
 
 Build it once, present it every day:
 
@@ -33,10 +33,10 @@ Build it once, present it every day:
 
 Make it yours. Add your own packages, prices and photos, turn sections on or off, and pick a light or dark color theme. Start from sample content or from an empty portal.
 
-Your portal is saved to your account and opens without internet once you have signed in on the iPad.
+Your portal is saved to your account and opens without internet once you have signed in on the device.
 
 Package Portal is made for businesses. It does not process payments or book appointments.
 
 ## Notes for the reviewer
 
-Package Portal is for spa and salon staff, who present their packages to clients on an iPad. Sign in with the demo account; it is filled with sample content. The portal is built into the app and opens without internet after the first sign-in. To edit, tap Portal settings. The camera and photo library are used only when adding a photo or video. To delete an account: Portal settings, Account, Delete account. The app is free and sells nothing.
+Package Portal is for spa and salon staff, who present their packages to clients on an iPad or iPhone. Sign in with the demo account; it is filled with sample content. The portal is built into the app and opens without internet after the first sign-in. To edit, tap Portal settings. The camera and photo library are used only when adding a photo or video. To delete an account: Portal settings, Account, Delete account. The app is free and sells nothing.
