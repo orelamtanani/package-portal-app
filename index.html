@@ -1181,6 +1181,17 @@ html{scroll-snap-type:none}
 .pstage,.pband{clip-path:inset(0 round 44px)}
 .tstage{clip-path:inset(0 round 36px)}
 @media (max-width:900px){.pstage,.pband{clip-path:inset(0 round 32px)}}
+/* Phones */
+@media (max-width:699px){
+  .pgrid{grid-template-columns:minmax(0,1fr)}
+  .ostage{grid-template-columns:minmax(0,1fr);padding:56px 18px}
+  .obox{min-width:0;width:100%}
+  .ozip{width:100%;max-width:340px;min-width:0}
+  .ozip input{flex:1;min-width:0;width:0;letter-spacing:.12em;padding-left:10px;padding-right:10px}
+  html:root:root #ed .dur3 select{padding:11px 4px;text-align:center;text-align-last:center;background-image:none !important}
+  /* The settings button stays in view while the menu scrolls sideways */
+  #nav .nav-set{position:sticky;right:-5px;z-index:1;flex:none;margin:-5px -5px -5px 10px;padding:14px 16px !important;background:var(--dark);box-shadow:-10px 0 10px -4px var(--dark)}
+}
 /* Dark theme: the same design on a dark ground. Selected items turn light, because a dark fill no longer stands out. */
 :root[data-palette="dark"]{color-scheme:dark;--bg:#3B3731;--card:#2B2926;--ink:#F1ECE4;--muted:#BFB6AA;--soft:#47423B;--line:#575047;--accent:#F0CDB0;--accent-2:#D9B99B;--on-accent:#2B2723;--dark:#211F1C;--on-dark:#F4F1EB;--dark-muted:#CFC6BA;--dark-line:#5A524A;--good:#A5D3B5;--warn:#F2B08A;--sel:#E4DFD9;--sel-ink:#2B2723;--tint-a:#4B5046;--tint-a-ink:#CBD8C0;--tint-a-line:#626A5B;--tint-b:#524541;--tint-b-ink:#F2C3B4;--tint-b-line:#6C5B55}
 [data-palette="dark"] body::before{opacity:.42;filter:blur(46px) saturate(1.1) brightness(.6)}
@@ -1545,6 +1556,10 @@ function renderPage() {
   if (st.view === "offer" && !has.local) st.view = "home";
   $("#nav").innerHTML = nav.filter(n => n[2]).map(n => n[0] === "offer" ? `<button class="nav-offer" data-act="offer" aria-pressed="${st.view === "offer"}">${n[1]}</button>` : `<button data-go="${n[0]}" data-sec="${n[0]}" aria-pressed="false">${n[1]}</button>`).join("") +
     '<button class="nav-set" data-act="edit" aria-label="Portal settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg><span>Portal settings</span></button><button class="nav-out" data-act="signout">Sign out</button>';
+  // on a phone the menu scrolls sideways: keep the selected item in view, beside the settings button
+  const bar = $("#nav"), offerBtn = $("#nav .nav-offer");
+  bar.scrollLeft = 0;
+  if (st.view === "offer" && offerBtn) bar.scrollLeft = offerBtn.getBoundingClientRect().right - $("#nav .nav-set").getBoundingClientRect().left + 8;
   const ph = cfg.showPhotos !== false;
   document.body.style.setProperty("--pbg", ph ? `url(${MOOD[3][0]})` : "none");
   let h = none ? startScreen(empty) : "";
